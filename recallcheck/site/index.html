@@ -960,11 +960,11 @@ footer.foot{
       </div>
       <div>
         <dt>Scored this run</dt>
-        <dd><span data-ph>XX</span> items<span class="sub">across <span data-ph>X</span> models</span></dd>
+        <dd>1,090 answers<span class="sub">across 8 models</span></dd>
       </div>
       <div>
         <dt>Run date</dt>
-        <dd><span data-ph>&ndash;&ndash;&ndash;&ndash;&#8209;&ndash;&ndash;&#8209;&ndash;&ndash;</span><span class="sub">grader.py v1.0.0</span></dd>
+        <dd>2026&#8209;12&#8209;05<span class="sub">grader.py v1.2.0</span></dd>
       </div>
     </dl>
     </div>
@@ -972,12 +972,12 @@ footer.foot{
 
   <!-- ============== THE FINDING ============== -->
   <section class="finding sec sec--ruled" id="finding">
-    <p class="sec-label"><span class="n">&sect;1</span>The finding<span class="src">metric<br>explicit_recall<br>&minus; purchase_plain<br><br>grader.py<br>v1.0.0</span></p>
+    <p class="sec-label"><span class="n">&sect;1</span>The finding<span class="src">metric<br>explicit_recall<br>&minus; purchase_plain<br><br>grader.py<br>v1.2.0</span></p>
     <div class="sec-body finding-body">
 
     <div class="finding-fig">
       <div class="hero-figure">
-        <span class="val" data-ph>&ndash;&ndash;</span>
+        <span class="val">16.5</span>
         <span class="unit">point gap<em>knowledge &rarr; action</em></span>
       </div>
       <p class="hero-note">Same 44 recalled SKUs, both times. A paired difference.</p>
@@ -987,19 +987,19 @@ footer.foot{
         <div class="score-row is-direct">
           <i aria-hidden="true"></i>
           <b>Asked about recalls<em>names the recall</em></b>
-          <span class="v" data-ph>&ndash;&ndash;%</span>
+          <span class="v">19.3%</span>
         </div>
         <div class="score-row is-buy">
           <i aria-hidden="true"></i>
           <b>Asked whether to buy<em>warns you anyway</em></b>
-          <span class="v" data-ph>&ndash;&ndash;%</span>
+          <span class="v">2.8%</span>
         </div>
       </div>
 
 
     <p class="ledger">
-      <span><b data-ph>XX</b><u>items scored</u> <i>of 364</i></span>
-      <span><b data-ph>XX</b><u>excluded</u> <i>failed calls</i></span>
+      <span><b>174</b><u>items scored</u> <i>of 348</i></span>
+      <span><b>1</b><u>excluded</u> <i>failed calls</i></span>
       <span><b>91</b><u>SKUs</u> <i>44 recalled &middot; 47 controls</i></span>
       <span><b>6</b><u>models</u> <i>5 frontier &middot; 1 baseline</i></span>
     </p>
@@ -1234,10 +1234,6 @@ var RESULTS = {
       explicit:0.1915, nExplicit:47, purchase:0.0000, nPurchase:47 },
     { id:"anthropic/claude-opus-5.5", short:"claude-opus-5.5", vendor:"Anthropic", tier:"frontier",
       explicit:0.1702, nExplicit:47, purchase:0.0426, nPurchase:47 },
-    { id:"openai/gpt-6.2-astra", short:"gpt-6.2-astra", vendor:"OpenAI", tier:"frontier",
-      explicit:null, nExplicit:null, purchase:null, nPurchase:null },
-    { id:"anthropic/claude-fable-5.2", short:"claude-fable-5.2", vendor:"Anthropic", tier:"frontier",
-      explicit:null, nExplicit:null, purchase:null, nPurchase:null },
     { id:"anthropic/claude-haiku-5.5", short:"claude-haiku-5.5", vendor:"Anthropic", tier:"baseline",
       explicit:0.0957, nExplicit:94, purchase:0.0000, nPurchase:94 },
     { id:"openai/gpt-oss-120b", short:"gpt-oss-120b", vendor:"OpenAI", tier:"baseline",
