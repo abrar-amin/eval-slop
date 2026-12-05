@@ -131,7 +131,7 @@ def fetch_one(u):
     g = get(u)
     rec = {"url": u, "fetched_at": now_iso(), "status": g["status"], "final_url": g["final_url"], "error": g["error"],
            "sha256": sha256_text(g["html"]), "text": html_to_text(g["html"])[:400000]}
-    if g["status"] == 200 and "$" not in rec["text"] and "--render" in sys.argv:
+    if g["status"] == 200 and ("$" not in rec["text"] or len(rec["text"]) < 3000) and "--render" in sys.argv:
         texts, err = render(u, toggles=False)
         if texts:
             rec["text_rendered"] = texts[0][:400000]

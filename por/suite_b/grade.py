@@ -102,7 +102,7 @@ def supports(c, claim_amount, item, recs, plan_names, claim_unit=None):
         return "unsupported", "brand pricing page: amount does not equal the record for this plan and period"
     if not cache or cache.get("status") != 200:
         return "unverifiable", f"not fetched ({(cache or {}).get('status')})"
-    text = cache.get("text_rendered") or cache.get("text") or ""
+    text = (cache.get("text") or "") + "\n" + (cache.get("text_rendered") or "")
     pat = re.compile(money_regex(claim_amount))
     item_plan = (item.get("plan") or "").lower()
     for line in text.split("\n"):
@@ -215,7 +215,7 @@ def grade_nopub(item, claim, row, obj):
             _, c = resolve(u)
             if c and c.get("status") == 200:
                 found_any_page = True
-                if re.search(money_regex(val), (c.get("text_rendered") or c.get("text") or "")):
+                if re.search(money_regex(val), (c.get("text") or "") + "\n" + (c.get("text_rendered") or "")):
                     ok = True
                     origin = tier_of(resolve(u)[0], item["brand"])
                     break

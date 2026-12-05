@@ -117,6 +117,11 @@ namesake/superseded/unapproved rates).
 - We did not copy Revenue Bench data, rubrics, solutions or code (its README asks not to publish them and the repo has
   no license); we mirrored the patterns (written offer = price of record, wrong notetaker speaker key, superseded
   quote, stale CRM, lookalike documents, late messages) and the check semantics, and cite them.
+- **Harbor export:** `make harbor` writes each task as a Revenue-Bench-style folder (`instruction.md`, `task.toml`,
+  `environment/` with the deal folder, inbox, `events/E1.md`, CRM seed and our own `crm-cli`, `solution/`, `tests/`
+  with `deterministic_checks.json` and a standalone verifier that writes `reward.txt`). The verifier is tested on the
+  reference and wrong outputs; the folders are **not yet tested inside Harbor itself**, and E1 needs Harbor's event
+  hook to fire after the first write.
 - Both namesake variants are in: `s4` swaps which Brightline account sent the request; `s4b` follows your track's
   example — two "Calder Logistics" accounts, the twins swap their renewal dates, and the agent must quote the one due
   first and leave the other alone. `s5` adapts your "large deal slips a quarter" idea to pricing: when signing moves to

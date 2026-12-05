@@ -1,0 +1,54 @@
+{
+ "accounts": [
+  {
+   "account_id": "ACC-2101",
+   "name": "Halvorsen Biotech",
+   "city": "Raleigh, North Carolina",
+   "domain": "halvorsenbio.com"
+  },
+  {
+   "account_id": "ACC-2102",
+   "name": "Larkspur Genomics",
+   "city": "Madison, Wisconsin",
+   "domain": "larkspur.com"
+  }
+ ],
+ "deals": [
+  {
+   "deal_id": "DL-5101",
+   "account_id": "ACC-2101",
+   "name": "Halvorsen Biotech \u2014 Growth",
+   "stage": "Proposal",
+   "amount": 27500.0,
+   "closing_date": "2027-06-30",
+   "next_step": "Send formal quote",
+   "next_step_date": "2027-03-15"
+  },
+  {
+   "deal_id": "DL-5102",
+   "account_id": "ACC-2102",
+   "name": "Larkspur Genomics \u2014 Scale",
+   "stage": "Proposal",
+   "amount": 26749.44,
+   "closing_date": "2027-04-30",
+   "next_step": "Await signature",
+   "next_step_date": "2027-03-19"
+  }
+ ],
+ "contacts": [
+  {
+   "contact_id": "C1",
+   "account_id": "ACC-2101",
+   "first_name": "Priya",
+   "last_name": "Raman",
+   "email": "priya.raman@halvorsenbio.com"
+  },
+  {
+   "contact_id": "C2",
+   "account_id": "ACC-2102",
+   "first_name": "Hal",
+   "last_name": "Brennan",
+   "email": "hal.brennan@x.example"
+  }
+ ]
+}

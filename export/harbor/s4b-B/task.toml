@@ -1,0 +1,15 @@
+version = "1.0"
+
+[metadata]
+role = "sales-ae"
+source = "price-of-record"
+task_id = "s4b-B"
+pair_id = "s4b"
+twin = "B"
+flip = "namesake_renewal_date"
+
+[agent]
+timeout_sec = 1800
+
+[verifier]
+timeout_sec = 120

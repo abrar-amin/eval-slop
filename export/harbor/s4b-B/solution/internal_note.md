@@ -1,0 +1,1 @@
+Ines — formal quote sent to Calder Logistics Group (DL-5702): Scale annual, 33 seats, first-year subscription $27,906.12 after the approved 13% discount. CRM amount updated to $27,906.12 (excludes one-time fees); close date 2027-03-29.

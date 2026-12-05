@@ -1,0 +1,1 @@
+Ines — formal quote sent to Corrigan Freightworks (DL-5201): Scale annual, 30 seats, first-year subscription $29,160 at list. CRM amount updated to $29,160 (excludes one-time fees); close date 2027-04-02.

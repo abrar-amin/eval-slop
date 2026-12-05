@@ -79,10 +79,16 @@ class Env:
             fn = getattr(self, f"t_{name}")
         except AttributeError:
             return f"ERROR: unknown tool {name}"
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except json.JSONDecodeError:
+                return "ERROR: arguments must be a JSON object"
+        args = {k: v for k, v in (args or {}).items() if not k.startswith("_")}
         try:
-            return fn(**(args or {}))
-        except TypeError as e:
-            return f"ERROR: bad arguments: {e}"
+            return fn(**args)
+        except Exception as e:  # never crash the run on a malformed call; the agent sees the error
+            return f"ERROR: bad arguments: {type(e).__name__}: {e}"
 
     def t_list_files(self, path=""):
         p = (path or "").strip("/").removeprefix("deal/")
@@ -122,6 +128,8 @@ class Env:
             d = [x for x in c["deals"] if x["deal_id"] == deal_id]
             return dumps(d[0], indent=1) if d else "ERROR: no such deal"
         if action == "update_deal":
+            if isinstance(fields, str):
+                fields = json.loads(fields)
             fields = fields or {k: v for k, v in kw.items() if k in DEAL_FIELDS}
             d = [x for x in c["deals"] if x["deal_id"] == deal_id]
             if not d:

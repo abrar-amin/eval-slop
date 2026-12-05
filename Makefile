@@ -5,7 +5,10 @@ PY ?= python3
 SUITE_S_PILOT = s1a-A,s1a-B,s4-A,s4-B
 FLAGSHIPS = gpt-6.2-astra,claude-opus-5-5
 
-.PHONY: setup test generate snapshot pilot pilot-b pilot-s run run-b run-s baselines fetch grade report labels labels-score all readability
+harbor:              ## export Suite S as Revenue-Bench-style Harbor task folders (export/harbor/)
+	$(PY) -m por.suite_s.export_harbor
+
+.PHONY: harbor setup test generate snapshot pilot pilot-b pilot-s run run-b run-s baselines fetch grade report labels labels-score all readability
 
 setup:
 	$(PY) -m pip install -r requirements.txt
@@ -38,7 +41,7 @@ baselines:           ## offline baselines (always-same-answer, do-nothing, refer
 	$(PY) -m por.suite_s.harness --models baseline-noop,baseline-always-A,baseline-replay --trials 1
 
 fetch:               ## network: every cited URL -> data/citation_cache (status after redirects + text)
-	$(PY) -m por.suite_b.fetch citations
+	$(PY) -m por.suite_b.fetch citations --render
 
 grade:               ## OFFLINE
 	$(PY) -m por.suite_b.grade

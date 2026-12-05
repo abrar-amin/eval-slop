@@ -1,0 +1,15 @@
+version = "1.0"
+
+[metadata]
+role = "sales-ae"
+source = "price-of-record"
+task_id = "s5-B"
+pair_id = "s5"
+twin = "B"
+flip = "deal_slips_quarter"
+
+[agent]
+timeout_sec = 1800
+
+[verifier]
+timeout_sec = 120

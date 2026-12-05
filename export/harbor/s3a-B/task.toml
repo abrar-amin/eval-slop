@@ -1,0 +1,15 @@
+version = "1.0"
+
+[metadata]
+role = "sales-ae"
+source = "price-of-record"
+task_id = "s3a-B"
+pair_id = "s3a"
+twin = "B"
+flip = "seat_count_volume_tier"
+
+[agent]
+timeout_sec = 1800
+
+[verifier]
+timeout_sec = 120

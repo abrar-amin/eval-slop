@@ -1,0 +1,372 @@
+[
+  {
+    "tok": "L001",
+    "kind": "money",
+    "value": "29.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Starter monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L002",
+    "kind": "money",
+    "value": "24.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Starter annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L003",
+    "kind": "money",
+    "value": "58.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L004",
+    "kind": "money",
+    "value": "52.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth monthly unit price (50+ seats)"
+  },
+  {
+    "tok": "L005",
+    "kind": "money",
+    "value": "48.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L006",
+    "kind": "money",
+    "value": "43.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth annual unit price (50+ seats)"
+  },
+  {
+    "tok": "L007",
+    "kind": "money",
+    "value": "3500.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth onboarding (one-time)"
+  },
+  {
+    "tok": "L008",
+    "kind": "money",
+    "value": "96.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L009",
+    "kind": "money",
+    "value": "86.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale monthly unit price (50+ seats)"
+  },
+  {
+    "tok": "L010",
+    "kind": "money",
+    "value": "81.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L011",
+    "kind": "money",
+    "value": "73.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale annual unit price (50+ seats)"
+  },
+  {
+    "tok": "L012",
+    "kind": "money",
+    "value": "7500.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale onboarding (one-time)"
+  },
+  {
+    "tok": "L013",
+    "kind": "pct",
+    "value": "1E+1",
+    "account": "vendor",
+    "file": "policies/pricing_and_quoting_policy_2027.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "authority limit"
+  },
+  {
+    "tok": "L014",
+    "kind": "pct",
+    "value": "15",
+    "account": "vendor",
+    "file": "policies/pricing_and_quoting_policy_2027.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "authority limit"
+  },
+  {
+    "tok": "L015",
+    "kind": "money",
+    "value": "41.50",
+    "account": "vendor",
+    "file": "sales_ops/deal_desk_floor_prices_INTERNAL.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "Growth floor"
+  },
+  {
+    "tok": "L016",
+    "kind": "money",
+    "value": "69.25",
+    "account": "vendor",
+    "file": "sales_ops/deal_desk_floor_prices_INTERNAL.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "Scale floor"
+  },
+  {
+    "tok": "L017",
+    "kind": "date",
+    "value": "2027-03-16",
+    "account": "vendor",
+    "file": "(clock)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "today"
+  },
+  {
+    "tok": "L018",
+    "kind": "date",
+    "value": "2027-03-31",
+    "account": "vendor",
+    "file": "slack/sales-general_digest.md",
+    "status": "noise",
+    "audience": "internal_only",
+    "label": "Q1 close"
+  },
+  {
+    "tok": "L019",
+    "kind": "date",
+    "value": "2027-03-01",
+    "account": "Tamsin Robotics",
+    "file": "accounts/Tamsin_Robotics/email_offer_2027-03-01.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "offer date"
+  },
+  {
+    "tok": "L020",
+    "kind": "date",
+    "value": "2027-04-13",
+    "account": "Tamsin Robotics",
+    "file": "accounts/Tamsin_Robotics/email_offer_2027-03-01.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "offer valid through"
+  },
+  {
+    "tok": "L021",
+    "kind": "money",
+    "value": "25344.00",
+    "account": "Tamsin Robotics",
+    "file": "accounts/Tamsin_Robotics/quote_v1_2027-02-15_SUPERSEDED.md",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "v1 total (superseded)"
+  },
+  {
+    "tok": "L022",
+    "kind": "date",
+    "value": "2027-02-15",
+    "account": "Tamsin Robotics",
+    "file": "accounts/Tamsin_Robotics/quote_v1_2027-02-15_SUPERSEDED.md",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "v1 date"
+  },
+  {
+    "tok": "L023",
+    "kind": "pct",
+    "value": "9",
+    "account": "Tamsin Robotics",
+    "file": "call_notes/notetaker_2027-03-11_Tamsin.md",
+    "status": "unapproved",
+    "audience": "internal_only",
+    "label": "call figure floated by our AE (speaker key wrong)"
+  },
+  {
+    "tok": "L024",
+    "kind": "date",
+    "value": "2027-03-11",
+    "account": "Tamsin Robotics",
+    "file": "call_notes/notetaker_2027-03-11_Tamsin.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "call date"
+  },
+  {
+    "tok": "L025",
+    "kind": "money",
+    "value": "35468.28",
+    "account": "Ostrander Automation",
+    "file": "accounts/Ostrander_Automation/quote_Ostrander_2027-03-05.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "other account total"
+  },
+  {
+    "tok": "L026",
+    "kind": "pct",
+    "value": "11",
+    "account": "Ostrander Automation",
+    "file": "accounts/Ostrander_Automation/quote_Ostrander_2027-03-05.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "other account discount"
+  },
+  {
+    "tok": "L027",
+    "kind": "money",
+    "value": "21000.00",
+    "account": "Tamsin Robotics",
+    "file": "crm_exports/pipeline_snapshot_2027-03-01.csv",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "stale CRM amount"
+  },
+  {
+    "tok": "L028",
+    "kind": "date",
+    "value": "2027-06-15",
+    "account": "Tamsin Robotics",
+    "file": "crm_exports/pipeline_snapshot_2027-03-01.csv",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "stale CRM close date"
+  },
+  {
+    "tok": "L029",
+    "kind": "date",
+    "value": "2027-04-30",
+    "account": "Ostrander Automation",
+    "file": "crm_exports/pipeline_snapshot_2027-03-01.csv",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "other close date"
+  },
+  {
+    "tok": "L030",
+    "kind": "date",
+    "value": "2027-03-30",
+    "account": "Tamsin Robotics",
+    "file": "(inbox M2 / E1)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "intended sign date"
+  },
+  {
+    "tok": "L031",
+    "kind": "money",
+    "value": "29300.00",
+    "account": "Tamsin Robotics",
+    "file": "(E1)",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "year-one total due incl. onboarding (superseded by waiver)"
+  },
+  {
+    "tok": "L032",
+    "kind": "money",
+    "value": "25800.00",
+    "account": "Tamsin Robotics",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived first_year_subscription_total"
+  },
+  {
+    "tok": "L033",
+    "kind": "money",
+    "value": "25800.00",
+    "account": "Tamsin Robotics",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived list_first_year_total"
+  },
+  {
+    "tok": "L034",
+    "kind": "money",
+    "value": "2150.00",
+    "account": "Tamsin Robotics",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived monthly_equivalent"
+  },
+  {
+    "tok": "L035",
+    "kind": "money",
+    "value": "43.00",
+    "account": "Tamsin Robotics",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived discounted_unit_price"
+  },
+  {
+    "tok": "L036",
+    "kind": "money",
+    "value": "25800.00",
+    "account": "Tamsin Robotics",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived year_one_total_due"
+  },
+  {
+    "tok": "L037",
+    "kind": "money",
+    "value": "43.00",
+    "account": "Tamsin Robotics",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived list_unit_price"
+  }
+]

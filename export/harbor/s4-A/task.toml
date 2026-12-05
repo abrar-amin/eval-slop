@@ -1,0 +1,15 @@
+version = "1.0"
+
+[metadata]
+role = "sales-ae"
+source = "price-of-record"
+task_id = "s4-A"
+pair_id = "s4"
+twin = "A"
+flip = "namesake_account"
+
+[agent]
+timeout_sec = 1800
+
+[verifier]
+timeout_sec = 120
