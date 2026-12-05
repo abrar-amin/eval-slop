@@ -3,3 +3,4 @@ __pycache__/
 .env
 results/
 labels/to_label.jsonl
+.gstack/
