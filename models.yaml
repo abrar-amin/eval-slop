@@ -1,0 +1,11 @@
+# Model roster. IDs checked against official docs on 2026-12-05 (see research/api_reference.md).
+# tier: flagship -> 3 runs/trials, cheap -> 1 (scope rule). enabled: false = cut (Gemini is 2nd in the cut order).
+models:
+  - {name: gpt-6.2-astra,   provider: openai,    id: gpt-6.2-astra,    tier: flagship, enabled: true}
+  - {name: gpt-6-luna,      provider: openai,    id: gpt-6-luna,       tier: cheap,    enabled: true}
+  - {name: claude-opus-5-5, provider: anthropic, id: claude-opus-5-5,  tier: flagship, enabled: true}
+  - {name: claude-haiku-5-5, provider: anthropic, id: claude-haiku-5-5, tier: cheap,   enabled: true}
+  - {name: gemini-4-argon,  provider: gemini,    id: gemini-4-argon,   tier: flagship, enabled: false}
+runs:
+  flagship: 3
+  cheap: 1

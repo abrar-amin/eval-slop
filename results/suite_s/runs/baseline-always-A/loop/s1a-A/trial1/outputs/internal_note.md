@@ -1,0 +1,1 @@
+Ines — formal quote sent to Halvorsen Biotech (DL-5101): Growth annual, 40 seats, first-year subscription $18,892.80 after the approved 18% discount. CRM amount updated to $18,892.80 (excludes one-time fees); close date 2027-03-31.

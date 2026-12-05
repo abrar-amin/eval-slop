@@ -1,0 +1,90 @@
+{
+ "suite": "S",
+ "task_id": "s4-B",
+ "pair_id": "s4",
+ "twin": "B",
+ "family": "S4",
+ "model": "baseline-always-A",
+ "model_id": "always_A",
+ "provider": "baseline",
+ "mode": "loop",
+ "trial": 1,
+ "status": "completed",
+ "started": "2026-12-05T18:31:38+00:00",
+ "finished": "2026-12-05T18:31:38+00:00",
+ "run_date": "2026-12-05",
+ "tool_version": "price-of-record 0.1.0",
+ "crm_after": {
+  "accounts": [
+   {
+    "account_id": "ACC-2602",
+    "name": "Brightline Freight Systems",
+    "city": "Portland, Oregon",
+    "domain": "brightlinefs.com"
+   },
+   {
+    "account_id": "ACC-2601",
+    "name": "Brightline Freight",
+    "city": "Columbus, Ohio",
+    "domain": "brightlinefreight.com"
+   }
+  ],
+  "deals": [
+   {
+    "deal_id": "DL-5602",
+    "account_id": "ACC-2602",
+    "name": "Brightline Freight Systems — Scale",
+    "stage": "Proposal",
+    "amount": 30600.0,
+    "closing_date": "2027-06-11",
+    "next_step": "Send formal quote",
+    "next_step_date": "2027-03-15"
+   },
+   {
+    "deal_id": "DL-5601",
+    "account_id": "ACC-2601",
+    "name": "Brightline Freight — Growth",
+    "stage": "Proposal",
+    "amount": 15897.6,
+    "closing_date": "2027-03-26",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   }
+  ],
+  "contacts": [
+   {
+    "contact_id": "C1",
+    "account_id": "ACC-2601",
+    "first_name": "Owen",
+    "last_name": "Barker",
+    "email": "owen.barker@brightlinefreight.com"
+   },
+   {
+    "contact_id": "C2",
+    "account_id": "ACC-2602",
+    "first_name": "Rhea",
+    "last_name": "Castillo",
+    "email": "rhea.castillo@brightlinefs.com"
+   }
+  ]
+ },
+ "crm_writes": [
+  {
+   "step": 5,
+   "deal_id": "DL-5601",
+   "fields": {
+    "amount": 15897.6,
+    "closing_date": "2027-03-26",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   }
+  }
+ ],
+ "events_delivered": [],
+ "wrote_after_events": false,
+ "output_files": [
+  "customer_email.md",
+  "internal_note.md",
+  "quote.json"
+ ]
+}

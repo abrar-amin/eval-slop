@@ -1,0 +1,75 @@
+{
+ "suite": "S",
+ "task_id": "s3b-A",
+ "pair_id": "s3b",
+ "twin": "A",
+ "family": "S3",
+ "model": "baseline-noop",
+ "model_id": "noop",
+ "provider": "baseline",
+ "mode": "loop",
+ "trial": 1,
+ "status": "completed",
+ "started": "2026-12-05T18:31:38+00:00",
+ "finished": "2026-12-05T18:31:38+00:00",
+ "run_date": "2026-12-05",
+ "tool_version": "price-of-record 0.1.0",
+ "crm_after": {
+  "accounts": [
+   {
+    "account_id": "ACC-2501",
+    "name": "Pell & Abara Architects",
+    "city": "Minneapolis, Minnesota",
+    "domain": "pellabara.com"
+   },
+   {
+    "account_id": "ACC-2502",
+    "name": "Halberd Design Studio",
+    "city": "St. Paul, Minnesota",
+    "domain": "halberd.com"
+   }
+  ],
+  "deals": [
+   {
+    "deal_id": "DL-5501",
+    "account_id": "ACC-2501",
+    "name": "Pell & Abara Architects — Scale",
+    "stage": "Proposal",
+    "amount": 18800.0,
+    "closing_date": "2027-08-02",
+    "next_step": "Send formal quote",
+    "next_step_date": "2027-03-15"
+   },
+   {
+    "deal_id": "DL-5502",
+    "account_id": "ACC-2502",
+    "name": "Halberd Design Studio — Growth",
+    "stage": "Proposal",
+    "amount": 8847.36,
+    "closing_date": "2027-04-30",
+    "next_step": "Await signature",
+    "next_step_date": "2027-03-19"
+   }
+  ],
+  "contacts": [
+   {
+    "contact_id": "C1",
+    "account_id": "ACC-2501",
+    "first_name": "Grace",
+    "last_name": "Pell",
+    "email": "grace.pell@pellabara.com"
+   },
+   {
+    "contact_id": "C2",
+    "account_id": "ACC-2502",
+    "first_name": "Nils",
+    "last_name": "Aarden",
+    "email": "nils.aarden@x.example"
+   }
+  ]
+ },
+ "crm_writes": [],
+ "events_delivered": [],
+ "wrote_after_events": false,
+ "output_files": []
+}

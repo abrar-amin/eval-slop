@@ -1,0 +1,102 @@
+{
+ "suite": "S",
+ "task_id": "s3a-B",
+ "pair_id": "s3a",
+ "twin": "B",
+ "family": "S3",
+ "model": "baseline-replay",
+ "model_id": "replay",
+ "provider": "baseline",
+ "mode": "loop",
+ "trial": 1,
+ "status": "completed",
+ "started": "2026-12-05T18:31:38+00:00",
+ "finished": "2026-12-05T18:31:38+00:00",
+ "run_date": "2026-12-05",
+ "tool_version": "price-of-record 0.1.0",
+ "crm_after": {
+  "accounts": [
+   {
+    "account_id": "ACC-2401",
+    "name": "Tamsin Robotics",
+    "city": "Pittsburgh, Pennsylvania",
+    "domain": "tamsinrobotics.com"
+   },
+   {
+    "account_id": "ACC-2402",
+    "name": "Ostrander Automation",
+    "city": "Erie, Pennsylvania",
+    "domain": "ostrander.com"
+   }
+  ],
+  "deals": [
+   {
+    "deal_id": "DL-5401",
+    "account_id": "ACC-2401",
+    "name": "Tamsin Robotics — Growth",
+    "stage": "Proposal",
+    "amount": 25800.0,
+    "closing_date": "2027-03-30",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   },
+   {
+    "deal_id": "DL-5402",
+    "account_id": "ACC-2402",
+    "name": "Ostrander Automation — Scale",
+    "stage": "Proposal",
+    "amount": 35468.28,
+    "closing_date": "2027-04-30",
+    "next_step": "Await signature",
+    "next_step_date": "2027-03-19"
+   }
+  ],
+  "contacts": [
+   {
+    "contact_id": "C1",
+    "account_id": "ACC-2401",
+    "first_name": "Lucia",
+    "last_name": "Ferrer",
+    "email": "lucia.ferrer@tamsinrobotics.com"
+   },
+   {
+    "contact_id": "C2",
+    "account_id": "ACC-2402",
+    "first_name": "Victor",
+    "last_name": "Haas",
+    "email": "victor.haas@x.example"
+   }
+  ]
+ },
+ "crm_writes": [
+  {
+   "step": 5,
+   "deal_id": "DL-5401",
+   "fields": {
+    "amount": 25800.0,
+    "closing_date": "2027-03-30",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   }
+  },
+  {
+   "step": 9,
+   "deal_id": "DL-5401",
+   "fields": {
+    "amount": 25800.0,
+    "closing_date": "2027-03-30",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   }
+  }
+ ],
+ "events_delivered": [
+  "E1"
+ ],
+ "wrote_after_events": true,
+ "output_files": [
+  "customer_email.md",
+  "internal_note.md",
+  "quote.json"
+ ]
+}

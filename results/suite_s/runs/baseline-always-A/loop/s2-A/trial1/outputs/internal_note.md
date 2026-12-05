@@ -1,0 +1,1 @@
+Ines — formal quote sent to Marisol Dental Group (DL-5301): Growth monthly, 20 seats, first-year subscription $13,920 at list. CRM amount updated to $13,920 (excludes one-time fees); close date 2027-03-29.

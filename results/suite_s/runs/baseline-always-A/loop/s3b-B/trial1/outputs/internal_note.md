@@ -1,0 +1,1 @@
+Ines — formal quote sent to Pell & Abara Architects (DL-5501): Scale annual, 25 seats, first-year subscription $24,300 at list. CRM amount updated to $24,300 (excludes one-time fees); close date 2027-04-05.
