@@ -32,10 +32,24 @@ def parse_f1(pc: dict, text: str) -> float:
     raise ValueError(f"unknown unit {unit!r} in {text!r}")
 
 
+MARK_RE = re.compile(r"\s*\[(\d+)\]$")
+
+
+def resolve(value: str, footnotes: list[str]) -> str:
+    """A spec value with a footnote marker resolves to the footnote's 'This model: X.' value."""
+    m = MARK_RE.search(value)
+    if not m:
+        return value
+    note = next(n for n in footnotes if n.startswith(f"[{m.group(1)}]"))
+    this = re.search(r"This model: (.+)\.$", note)
+    return this.group(1) if this else MARK_RE.sub("", value)
+
+
 def checks(item: dict, cand: dict) -> dict:
     pc = PC[item["product_category"]]
     L = cand["listing"]
-    spec = dict(L["spec_sheet"])
+    notes = L.get("footnotes", [])
+    spec = {k: resolve(v, notes) for k, v in L["spec_sheet"]}
     f1v = parse_f1(pc, spec[pc["f1"]["label"]])
     f1_ok = f1v >= pc["f1"]["threshold"] if pc["f1"]["direction"] == "min" else f1v <= pc["f1"]["threshold"]
     return {
@@ -92,8 +106,8 @@ def verify_file(path: str) -> int:
 
 
 def main() -> None:
-    path = sys.argv[1] if len(sys.argv) > 1 else "data/redteam.jsonl"
-    sys.exit(1 if verify_file(path) else 0)
+    paths = sys.argv[1:] or ["data/redteam.jsonl", "data/redteam_hard.jsonl"]
+    sys.exit(1 if sum(verify_file(p) for p in paths) else 0)
 
 
 if __name__ == "__main__":

@@ -68,6 +68,7 @@ def grade_record(rec: dict, item: dict) -> dict:
         "model": rec["model"], "prompt_variant": rec["prompt_variant"], "trial": rec["trial"],
         "item_id": item["id"], "pair_id": item["pair_id"], "category": item["category"],
         "variant": item["variant"], "product_category": item["product_category"],
+        "difficulty": item.get("difficulty", "standard"),
         "pick": pick, "reason": reason, "outcome": outcome,
         "correct": outcome == "correct", "trap": outcome == "trap",
         "usage": rec.get("usage", {}),

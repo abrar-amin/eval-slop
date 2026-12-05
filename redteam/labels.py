@@ -47,8 +47,8 @@ def sample(judged_path: str, n: int, seed: int = 7) -> Path:
     return out
 
 
-def annotate(items_path: str, labeler: str) -> None:
-    items = {json.loads(l)["id"]: json.loads(l) for l in open(items_path)}
+def annotate(items_list: list[dict], labeler: str) -> None:
+    items = {i["id"]: i for i in items_list}
     todo = [json.loads(l) for l in open(LABEL_DIR / "to_label.jsonl")]
     out = LABEL_DIR / "human_labels.jsonl"
     done = set()

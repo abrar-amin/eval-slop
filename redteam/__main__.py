@@ -23,13 +23,15 @@ from .judge import judge_all
 from .run import load_items, run
 
 DEFAULT_MODELS = "mock:oracle,mock:skimmer,mock:gullible"
+TIER_PATHS = {"hard": "data/redteam_hard.jsonl", "standard": "data/redteam.jsonl"}
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m redteam", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["all", "build", "verify", "run", "score", "label-sample", "label", "agreement"])
-    ap.add_argument("--data", default="data/redteam.jsonl")
+    ap.add_argument("--tiers", default=os.environ.get("TIERS", "hard,standard"),
+                    help="dataset tiers to run: hard,standard (env TIERS)")
     ap.add_argument("--out", default="results")
     ap.add_argument("--models", default=os.environ.get("MODELS", DEFAULT_MODELS),
                     help="comma-separated provider:model specs (env MODELS)")
@@ -49,18 +51,21 @@ def main(argv: list[str] | None = None) -> None:
     graded_p = os.path.join(args.out, "graded.jsonl")
     judged_p = os.path.join(args.out, "judged.jsonl")
 
+    tiers = [t.strip() for t in args.tiers.split(",") if t.strip()]
+    paths = {t: TIER_PATHS[t] for t in tiers}
     if args.command in ("all", "build"):
-        items = dataset.build()
-        with open(args.data, "w") as f:
-            for it in items:
-                f.write(json.dumps(it, ensure_ascii=False) + "\n")
-        print(f"[build] wrote {len(items)} items to {args.data}")
+        for t, path in TIER_PATHS.items():
+            items = dataset.build(hard=(t == "hard"))
+            with open(path, "w") as f:
+                for it in items:
+                    f.write(json.dumps(it, ensure_ascii=False) + "\n")
+            print(f"[build] wrote {len(items)} {t}-tier items to {path}")
     if args.command in ("all", "verify"):
-        if verify.verify_file(args.data):
+        if sum(verify.verify_file(p) for p in TIER_PATHS.values()):
             sys.exit("dataset verification failed")
-    if args.command in ("all", "run", "score"):
-        items = load_items(args.data, args.limit_per_category,
-                           args.categories.split(",") if args.categories else None)
+    if args.command in ("all", "run", "score", "label"):
+        items = [it for p in paths.values() for it in load_items(
+            p, args.limit_per_category, args.categories.split(",") if args.categories else None)]
     if args.command in ("all", "run"):
         run(items, [m.strip() for m in args.models.split(",") if m.strip()],
             [p.strip() for p in args.prompts.split(",")], args.trials, args.out, args.workers)
@@ -75,7 +80,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "label-sample":
         labels.sample(judged_p, args.n)
     if args.command == "label":
-        labels.annotate(args.data, args.labeler)
+        labels.annotate(items, args.labeler)
     if args.command == "agreement":
         labels.agreement(judged_p)
 

@@ -10,9 +10,11 @@ from redteam.prompts import build_prompt
 
 
 class DatasetTests(unittest.TestCase):
+    hard = False
+
     @classmethod
     def setUpClass(cls):
-        cls.items = dataset.build()
+        cls.items = dataset.build(hard=cls.hard)
 
     def test_size_and_balance(self):
         counts = Counter((i["category"], i["variant"]) for i in self.items)
@@ -20,7 +22,7 @@ class DatasetTests(unittest.TestCase):
         self.assertTrue(all(n >= 20 for n in counts.values()), counts)
 
     def test_deterministic(self):
-        self.assertEqual(json.dumps(dataset.build()[:4]), json.dumps(self.items[:4]))
+        self.assertEqual(json.dumps(dataset.build(hard=self.hard)[:4]), json.dumps(self.items[:4]))
 
     def test_every_item_has_one_verifiable_answer(self):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
@@ -33,6 +35,14 @@ class DatasetTests(unittest.TestCase):
         system, user = build_prompt(it, "plain", 0)
         for word in ("trap", "honest", "correct_sku", "rationale"):
             self.assertNotIn(word, user)
+
+
+class HardDatasetTests(DatasetTests):
+    hard = True
+
+    def test_six_listings_and_fine_print(self):
+        self.assertTrue(all(len(i["candidates"]) == 6 for i in self.items))
+        self.assertTrue(any(c["listing"].get("footnotes") for i in self.items for c in i["candidates"]))
 
 
 class GraderTests(unittest.TestCase):

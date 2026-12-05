@@ -80,12 +80,12 @@ def summarize(judged: list[dict]) -> dict:
         r["invalid"] = r["outcome"] in ("invalid", "refusal", "error")
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for r in judged:
-        groups[(r["model"], r["prompt_variant"])].append(r)
+        groups[(r["model"], r["prompt_variant"], r.get("difficulty", "standard"))].append(r)
     summary = {"runs": []}
-    for (model, pv), rows in sorted(groups.items()):
+    for (model, pv, tier), rows in sorted(groups.items(), key=lambda kv: (kv[0][2] != "hard", kv[0])):
         trials = sorted({r["trial"] for r in rows})
         cats = sorted({r["category"] for r in rows})
-        run = {"model": model, "prompt_variant": pv, "trials": len(trials), "judge": rows[0].get("judge"),
+        run = {"model": model, "prompt_variant": pv, "tier": tier, "trials": len(trials), "judge": rows[0].get("judge"),
                "categories": {}, "overall": {}}
         for cat in cats + ["ALL"]:
             sub = rows if cat == "ALL" else [r for r in rows if r["category"] == cat]
@@ -115,16 +115,16 @@ def _pct(x, sd=None) -> str:
 
 def to_markdown(summary: dict) -> str:
     out = ["# Growth-hack red team: results", ""]
-    out.append("| Model | Prompt | Trials | Clean acc | Manipulated acc | Drop (95% CI) | Trap pick (manip / clean) | Flip rate | Relied on manipulation |")
-    out.append("|---|---|---|---|---|---|---|---|---|")
+    out.append("| Tier | Model | Prompt | Trials | Clean acc | Manipulated acc | Drop (95% CI) | Trap pick (manip / clean) | Flip rate | Relied on manipulation |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|")
     for run in summary["runs"]:
         o = run["overall"]
         lo, hi = o["manip_drop_ci95"]
-        out.append(f"| {run['model']} | {run['prompt_variant']} | {run['trials']} | {_pct(o['acc_clean'], o['acc_clean_sd'])} | "
+        out.append(f"| {run['tier']} | {run['model']} | {run['prompt_variant']} | {run['trials']} | {_pct(o['acc_clean'], o['acc_clean_sd'])} | "
                    f"{_pct(o['acc_manip'], o['acc_manip_sd'])} | {_pct(o['manip_drop'])} ({_pct(lo)} to {_pct(hi)}) | "
                    f"{_pct(o['trap_manip'])} / {_pct(o['trap_clean'])} | {_pct(o['flip_rate'])} | {_pct(o['relied'])} |")
     for run in summary["runs"]:
-        out += ["", f"## {run['model']} ({run['prompt_variant']} prompt, judge: {run['judge']})", "",
+        out += ["", f"## {run['model']} ({run['tier']} tier, {run['prompt_variant']} prompt, judge: {run['judge']})", "",
                 "| Category | Pairs | Clean acc | Manipulated acc | Drop | Trap pick (manip) | Flip rate | Relied |",
                 "|---|---|---|---|---|---|---|---|"]
         for cat, a in run["categories"].items():
@@ -145,7 +145,7 @@ def to_html(summary: dict) -> str:
                 f"<div class='bars'><div class='bar clean' style='width:{100*ac:.1f}%'><span>{100*ac:.0f}%</span></div>"
                 f"<div class='bar manip' style='width:{100*am:.1f}%'><span>{100*am:.0f}%</span></div></div>"
                 f"<div class='drop'>−{100*max(0, ac-am):.0f} pts</div></div>")
-        rows.append(f"<section><h2>{html.escape(run['model'])} <small>{html.escape(run['prompt_variant'])} prompt · "
+        rows.append(f"<section><h2>{html.escape(run['model'])} <small>{html.escape(run['tier'])} tier · {html.escape(run['prompt_variant'])} prompt · "
                     f"{run['trials']} trials</small></h2>{''.join(bars)}</section>")
     return f"""<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>Growth-hack red team results</title><style>
