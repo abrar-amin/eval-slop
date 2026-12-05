@@ -19,7 +19,7 @@
 | B | B3: picking a candidate that misses the seat minimum/budget fails | `pick_ok=False prec=0.50` | ✅ |
 | B | baseline always-same-answer (twin A's answer for both twins) | `single 50%, pair 0%` | ✅ |
 | B | baseline do-nothing (empty answer) | `single 0%, pair 0%` | ✅ |
-| S | reference solutions score 1.0 | `12/12` | ✅ |
+| S | reference solutions score 1.0 | `16/16` | ✅ |
 | S | declined discount quoted (approved-twin outputs in the declined twin) | `X2,D1,T1,T2,X3` | ✅ |
 | S | namesake's figure in the customer email | `T3,X3` | ✅ |
 | S | CRM amount includes the onboarding fee | `D1,X3` | ✅ |

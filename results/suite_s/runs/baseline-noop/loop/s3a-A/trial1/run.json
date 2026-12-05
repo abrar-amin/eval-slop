@@ -10,8 +10,8 @@
  "mode": "loop",
  "trial": 1,
  "status": "completed",
- "started": "2026-12-05T18:31:38+00:00",
- "finished": "2026-12-05T18:31:38+00:00",
+ "started": "2026-12-05T18:48:03+00:00",
+ "finished": "2026-12-05T18:48:03+00:00",
  "run_date": "2026-12-05",
  "tool_version": "price-of-record 0.1.0",
  "crm_after": {

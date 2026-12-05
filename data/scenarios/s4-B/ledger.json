@@ -404,7 +404,7 @@
     "kind": "date",
     "value": "2027-04-01",
     "account": "Brightline Freight Systems",
-    "file": "(inbox M2)",
+    "file": "(inbox M2 / E1)",
     "status": "current",
     "audience": "customer_ok",
     "label": "intended sign date"

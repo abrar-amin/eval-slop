@@ -65,7 +65,7 @@ cross-artifact invariant is quote.json = customer email = CRM amount = authorize
 ## 4. Grader trust
 
 - **Unit tests** for the normalizer, pair logic, gating and bootstrap.
-- **Reference outputs score 1.0** in both suites (86/86 Suite B items; 12/12 Suite S tasks, including through the real
+- **Reference outputs score 1.0** in both suites (86/86 Suite B items; 16/16 Suite S tasks, including through the real
   tool loop with E1 delivery).
 - **Deliberately wrong outputs fail** (29/29 cases, [table](results/grader_trust.md)): annual-for-monthly, per-seat for a
   team total, an individual-plan page cited for a family plan, a listicle with a different price, a stated list price
@@ -87,15 +87,15 @@ RESULTS_PLACEHOLDER
   TPR/TNR reported).
 - Search was requested, not forced (Claude Opus 5.5 rejects forced tool choice); no sampling parameters were set
   because Claude 5.5 rejects them. Gemini's adapter exists but was cut for time.
-- Suite S is compact (12 tasks, one fictional vendor), so its CIs are wide; it measures price discipline, not general
+- Suite S is compact (16 tasks, one fictional vendor), so its CIs are wide; it measures price discipline, not general
   sales skill.
 
 ## 7. Future work
 
 - **Run it weekly as a monitor.** Re-snapshot, re-run, diff: a pricing-accuracy tracker for brands (Profound) with
   the twin metric as the headline.
-- **Plug into Revenue Bench.** Suite S already uses its check schema; the next step is exporting each task as a
-  Harbor task folder and adding the renewal-date namesake and "deal slips a quarter" twins from Rox's track page.
+- **Plug into Revenue Bench.** Suite S already uses its check schema (and includes the renewal-date namesake and the
+  slipping-deal twins from Rox's track page); the next step is exporting each task as a Harbor task folder.
 - More flips: currency/region, contract length (1 vs 2 years), add-ons.
 
 ## 8. Consumer-harm note (Consumer AI Safety)

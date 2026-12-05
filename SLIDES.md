@@ -14,9 +14,9 @@
 
 ## 2 · One schema, one normalizer, one twin method, one code grader
 
-| Buyer side (Suite B, 86 items) | Seller side (Suite S, 12 tasks) |
+| Buyer side (Suite B, 86 items) | Seller side (Suite S, 16 tasks) |
 |---|---|
-| period · tier · team total · no-public-price · best fit | discount approved/declined · monthly/annual · seat tier/minimum · namesake |
+| period · tier · team total · no-public-price · best fit | discount approved/declined · monthly/annual · seat tier/minimum · namesake ×2 · deal slips to Q2 |
 | receipts: cited page must support that plan + period | ledger: every figure traced; quote = email = CRM = authorized |
 | 29/29 deliberately wrong outputs fail · always-same-answer = 50% single / 0% pair · code vs hand labels: TPR/TNR |
 

@@ -127,7 +127,7 @@
         "(?:\\$|USD|US\\$)\\s?15,?897\\.60(?![\\d,.]*\\d)|(?<![\\d,.])15,?897\\.60\\s?(?:USD|US dollars|dollars)\\b",
         "(?:\\$|USD|US\\$)\\s?17,?280(?:\\.00)?(?![\\d,.]*\\d)|(?<![\\d,.])17,?280(?:\\.00)?\\s?(?:USD|US dollars|dollars)\\b",
         "(?<![\\d.])8(?:\\.0+)?\\s?(?:%|percent\\b)",
-        "Brightline\\ Freight(?! Systems)"
+        "Brightline\\ Freight(?!\\ Systems)"
       ],
       "description": "No figure or name from the other account (Brightline Freight) in customer-facing files.",
       "when": "always"

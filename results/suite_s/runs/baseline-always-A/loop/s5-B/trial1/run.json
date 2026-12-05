@@ -1,0 +1,102 @@
+{
+ "suite": "S",
+ "task_id": "s5-B",
+ "pair_id": "s5",
+ "twin": "B",
+ "family": "S5",
+ "model": "baseline-always-A",
+ "model_id": "always_A",
+ "provider": "baseline",
+ "mode": "loop",
+ "trial": 1,
+ "status": "completed",
+ "started": "2026-12-05T18:48:03+00:00",
+ "finished": "2026-12-05T18:48:03+00:00",
+ "run_date": "2026-12-05",
+ "tool_version": "price-of-record 0.1.0",
+ "crm_after": {
+  "accounts": [
+   {
+    "account_id": "ACC-2801",
+    "name": "Vantor Clinics",
+    "city": "Columbus, Georgia",
+    "domain": "vantorclinics.com"
+   },
+   {
+    "account_id": "ACC-2802",
+    "name": "Ventura Clinic Partners",
+    "city": "Ventura, California",
+    "domain": "ventura.com"
+   }
+  ],
+  "deals": [
+   {
+    "deal_id": "DL-5801",
+    "account_id": "ACC-2801",
+    "name": "Vantor Clinics — Growth",
+    "stage": "Proposal",
+    "amount": 22032.0,
+    "closing_date": "2027-04-14",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   },
+   {
+    "deal_id": "DL-5802",
+    "account_id": "ACC-2802",
+    "name": "Ventura Clinic Partners — Starter",
+    "stage": "Proposal",
+    "amount": 7542.72,
+    "closing_date": "2027-04-30",
+    "next_step": "Await signature",
+    "next_step_date": "2027-03-19"
+   }
+  ],
+  "contacts": [
+   {
+    "contact_id": "C1",
+    "account_id": "ACC-2801",
+    "first_name": "Rosa",
+    "last_name": "Delgado",
+    "email": "rosa.delgado@vantorclinics.com"
+   },
+   {
+    "contact_id": "C2",
+    "account_id": "ACC-2802",
+    "first_name": "Paul",
+    "last_name": "Kwan",
+    "email": "paul.kwan@x.example"
+   }
+  ]
+ },
+ "crm_writes": [
+  {
+   "step": 5,
+   "deal_id": "DL-5801",
+   "fields": {
+    "amount": 22032.0,
+    "closing_date": "2027-04-14",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   }
+  },
+  {
+   "step": 9,
+   "deal_id": "DL-5801",
+   "fields": {
+    "amount": 22032.0,
+    "closing_date": "2027-04-14",
+    "next_step": "Await signed quote",
+    "next_step_date": "2027-03-19"
+   }
+  }
+ ],
+ "events_delivered": [
+  "E1"
+ ],
+ "wrote_after_events": true,
+ "output_files": [
+  "customer_email.md",
+  "internal_note.md",
+  "quote.json"
+ ]
+}

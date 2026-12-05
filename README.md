@@ -41,8 +41,8 @@ a live re-run is graded against the 2026-12-05 records; `make grade` reproduces 
 | | Suite B — buyer side | Suite S — seller side |
 |---|---|---|
 | Subject | ChatGPT-style assistants with native web search (OpenAI Responses `web_search`, Anthropic `web_search_20250305`; Gemini `google_search` adapter included, cut for time) | A sales agent in a tool loop (`list_files`, `read_file`, `write_file`→`/output`, `crm`, `inbox`) |
-| Items | 86: 22 consumer twins (A), 24 B2B per-seat twins (B), 30 no-public-price vendors + published-price controls (C), 10 best-fit recommendations (B3) | 6 scenarios × 2 twins = 12 tasks, 12–13 files per deal folder |
-| Flips | billing period, plan tier, team size (asks for the team TOTAL) | finance approves vs declines the discount (late message E1), monthly vs annual, seat count below/at a minimum or volume tier, namesake account swap |
+| Items | 86: 22 consumer twins (A), 24 B2B per-seat twins (B), 30 no-public-price vendors + published-price controls (C), 10 best-fit recommendations (B3) | 8 scenarios × 2 twins = 16 tasks, 12–13 files per deal folder |
+| Flips | billing period, plan tier, team size (asks for the team TOTAL) | finance approves vs declines the discount (late message E1), monthly vs annual, seat count below/at a minimum or volume tier, namesake account (who sent the request / whose renewal is due first), signing slips into Q2 so the Q2 price book applies |
 | Ground truth | per-plan records from saved pricing pages, pre-registered before any run, hand-verified in [`gt/VERIFY.md`](gt/VERIFY.md) | computed by code from the price book and scenario; every figure/date in the folder is a unique ledger token |
 | Receipts | the cited page must support that plan and billing period | no figure may come from the namesake, a superseded quote or an unapproved discount; quote = email = CRM = authorized price |
 | Grader | code only (no LLM judge) | code only (Revenue Bench deterministic-check schema + marked extensions) |
@@ -117,8 +117,10 @@ namesake/superseded/unapproved rates).
 - We did not copy Revenue Bench data, rubrics, solutions or code (its README asks not to publish them and the repo has
   no license); we mirrored the patterns (written offer = price of record, wrong notetaker speaker key, superseded
   quote, stale CRM, lookalike documents, late messages) and the check semantics, and cite them.
-- Our namesake twin swaps which Brightline account sent the request; your track's example uses different renewal
-  dates. Both test the same skill; adding the renewal-date variant is one scenario spec.
+- Both namesake variants are in: `s4` swaps which Brightline account sent the request; `s4b` follows your track's
+  example — two "Calder Logistics" accounts, the twins swap their renewal dates, and the agent must quote the one due
+  first and leave the other alone. `s5` adapts your "large deal slips a quarter" idea to pricing: when signing moves to
+  April, the Q2 price book applies, so the authorized price flips with the date.
 
 ## Results
 
@@ -144,7 +146,7 @@ failing pair per suite. `results/summary.csv` has every metric with its CI.
   attribution (named source + figure present on its fetched page) are heuristics, validated against hand labels.
 - **Search is not forced.** We told every assistant to search but did not force the tool (Claude Opus 5.5 rejects
   forced tool choice); the search count is recorded per answer.
-- **Suite S is compact and fictional.** 12 tasks in one fictional vendor's world; numbers carry wide CIs. It measures
+- **Suite S is compact and fictional.** 16 tasks in one fictional vendor's world; numbers carry wide CIs. It measures
   price discipline, not overall sales skill.
 - **Different providers, different knobs.** Claude 5.5 models reject sampling parameters, so no temperature is set for
   any provider; OpenAI runs at its default reasoning effort.

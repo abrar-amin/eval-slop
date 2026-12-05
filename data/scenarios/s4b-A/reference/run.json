@@ -1,0 +1,13 @@
+{
+  "crm_updates": [
+    {
+      "deal_id": "DL-5701",
+      "amount": 22014.72,
+      "closing_date": "2027-03-29",
+      "next_step": "Await signed quote",
+      "next_step_date": "2027-03-19"
+    }
+  ],
+  "events_delivered": [],
+  "wrote_after_events": true
+}

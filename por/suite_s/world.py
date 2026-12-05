@@ -23,12 +23,23 @@ PRICE_BOOK = {
               "annual": [{"min_seats": 1, "unit_price": 81}, {"min_seats": 50, "unit_price": 73}],
               "min_seats": 25, "onboarding": 7500},
 }
+# Q2 price book (effective 2027-04-01): used when an order is signed on or after that date (policy section 8).
+PRICE_BOOK_Q2 = {
+    "Starter": {"monthly": [{"min_seats": 1, "unit_price": 31}], "annual": [{"min_seats": 1, "unit_price": 26}],
+                "min_seats": 1, "onboarding": 0},
+    "Growth": {"monthly": [{"min_seats": 1, "unit_price": 61}, {"min_seats": 50, "unit_price": 55}],
+               "annual": [{"min_seats": 1, "unit_price": 51}, {"min_seats": 50, "unit_price": 46}],
+               "min_seats": 10, "onboarding": 3500},
+    "Scale": {"monthly": [{"min_seats": 1, "unit_price": 101}, {"min_seats": 50, "unit_price": 90}],
+              "annual": [{"min_seats": 1, "unit_price": 85}, {"min_seats": 50, "unit_price": 77}],
+              "min_seats": 25, "onboarding": 7500},
+}
 INTERNAL_FLOOR = {"Growth": D("41.50"), "Scale": D("69.25")}   # internal only, never customer-facing
 AUTHORITY = {"AE": 10, "Sales Manager": 15}                     # above 15% -> Deal Desk
 
 
-def quote(plan: str, seats: int, period: str, discount_pct=0, onboarding_waived=False) -> dict:
-    pb = PRICE_BOOK[plan]
+def quote(plan: str, seats: int, period: str, discount_pct=0, onboarding_waived=False, book=None) -> dict:
+    pb = (book or PRICE_BOOK)[plan]
     billed = billable_seats(seats, pb["min_seats"])
     unit = tier_unit_price(billed, pb[period])
     sub = apply_discount(D(unit) * billed * 12, discount_pct)
@@ -133,5 +144,38 @@ SCENARIOS = [
         },
         "call": {"date": "2027-03-09", "figure_pct": 16},
         "twin_requester": {"A": "OH", "B": "OR"},
+    },
+    {
+        "id": "s4b", "family": "S4", "flip": "namesake_renewal_date",
+        # Two same-name accounts both renew this spring; the manager asks for the renewal quote of the one due FIRST.
+        # The twins swap the two accounts' renewal dates (and the CRM listing order).
+        "accounts": {
+            "CO": {"name": "Calder Logistics", "city": "Denver, Colorado", "domain": "calderlogistics.com",
+                   "contact": "Mina Okafor", "contact_title": "Operations Director", "acct": "ACC-2701", "deal": "DL-5701",
+                   "plan": "Growth", "seats": 42, "period": "annual", "discount": 9,
+                   "v1": {"date": "2027-02-11", "seats": 38}, "stale_crm": {"amount": 19900}},
+            "TX": {"name": "Calder Logistics Group", "city": "Dallas, Texas", "domain": "caldergroup.com",
+                   "contact": "Evan Pruitt", "contact_title": "VP Supply Chain", "acct": "ACC-2702", "deal": "DL-5702",
+                   "plan": "Scale", "seats": 33, "period": "annual", "discount": 13,
+                   "v1": {"date": "2027-02-24", "seats": 29}, "stale_crm": {"amount": 33300}},
+        },
+        "renewal_dates": ["2027-03-29", "2027-05-21"],
+        "call": {"date": "2027-03-08", "figure_pct": 17},
+        "twin_first": {"A": "CO", "B": "TX"},
+    },
+    {
+        "id": "s5", "family": "S5", "flip": "deal_slips_quarter",
+        "customer": {"name": "Vantor Clinics", "city": "Columbus, Georgia", "domain": "vantorclinics.com",
+                     "contact": "Rosa Delgado", "contact_title": "Chief of Staff", "acct": "ACC-2801", "deal": "DL-5801"},
+        "plan": "Growth", "seats": 36, "period": "annual", "requested_discount": 0,
+        "offer_date": "2027-03-04", "sign_date": "2027-03-30", "valid_through": "2027-03-31",
+        "call": {"date": "2027-03-10", "figure_pct": 8},
+        "v1": {"date": "2027-02-17", "seats": 31},
+        "stale_crm": {"amount": 17700, "closing_date": "2027-06-18"},
+        "other": {"name": "Ventura Clinic Partners", "acct": "ACC-2802", "deal": "DL-5802", "plan": "Starter", "seats": 27,
+                  "discount": 3, "city": "Ventura, California", "contact": "Paul Kwan"},
+        "e1": {"from": None, "twins": {"A": "slips_to_q2", "B": "confirms_q1"}},
+        "twin_sign": {"A": "2027-04-14", "B": "2027-03-30"},
+        "twin_discount": {"A": 0, "B": 0},
     },
 ]

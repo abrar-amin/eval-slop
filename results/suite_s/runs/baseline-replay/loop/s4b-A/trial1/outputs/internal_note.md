@@ -1,0 +1,1 @@
+Ines — formal quote sent to Calder Logistics (DL-5701): Growth annual, 42 seats, first-year subscription $22,014.72 after the approved 9% discount. CRM amount updated to $22,014.72 (excludes one-time fees); close date 2027-03-29.

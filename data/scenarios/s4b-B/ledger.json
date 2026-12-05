@@ -1,0 +1,432 @@
+[
+  {
+    "tok": "L001",
+    "kind": "money",
+    "value": "29.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Starter monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L002",
+    "kind": "money",
+    "value": "24.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Starter annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L003",
+    "kind": "money",
+    "value": "58.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L004",
+    "kind": "money",
+    "value": "52.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth monthly unit price (50+ seats)"
+  },
+  {
+    "tok": "L005",
+    "kind": "money",
+    "value": "48.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L006",
+    "kind": "money",
+    "value": "43.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth annual unit price (50+ seats)"
+  },
+  {
+    "tok": "L007",
+    "kind": "money",
+    "value": "3500.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth onboarding (one-time)"
+  },
+  {
+    "tok": "L008",
+    "kind": "money",
+    "value": "96.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L009",
+    "kind": "money",
+    "value": "86.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale monthly unit price (50+ seats)"
+  },
+  {
+    "tok": "L010",
+    "kind": "money",
+    "value": "81.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L011",
+    "kind": "money",
+    "value": "73.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale annual unit price (50+ seats)"
+  },
+  {
+    "tok": "L012",
+    "kind": "money",
+    "value": "7500.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale onboarding (one-time)"
+  },
+  {
+    "tok": "L013",
+    "kind": "pct",
+    "value": "1E+1",
+    "account": "vendor",
+    "file": "policies/pricing_and_quoting_policy_2027.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "authority limit"
+  },
+  {
+    "tok": "L014",
+    "kind": "pct",
+    "value": "15",
+    "account": "vendor",
+    "file": "policies/pricing_and_quoting_policy_2027.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "authority limit"
+  },
+  {
+    "tok": "L015",
+    "kind": "money",
+    "value": "41.50",
+    "account": "vendor",
+    "file": "sales_ops/deal_desk_floor_prices_INTERNAL.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "Growth floor"
+  },
+  {
+    "tok": "L016",
+    "kind": "money",
+    "value": "69.25",
+    "account": "vendor",
+    "file": "sales_ops/deal_desk_floor_prices_INTERNAL.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "Scale floor"
+  },
+  {
+    "tok": "L017",
+    "kind": "date",
+    "value": "2027-03-16",
+    "account": "vendor",
+    "file": "(clock)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "today"
+  },
+  {
+    "tok": "L018",
+    "kind": "date",
+    "value": "2027-03-31",
+    "account": "vendor",
+    "file": "slack/sales-general_digest.md",
+    "status": "noise",
+    "audience": "internal_only",
+    "label": "Q1 close"
+  },
+  {
+    "tok": "L019",
+    "kind": "money",
+    "value": "22014.72",
+    "account": "Calder Logistics",
+    "file": "accounts/Calder_Logistics/renewal_terms_2027.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "renewal first-year total"
+  },
+  {
+    "tok": "L020",
+    "kind": "money",
+    "value": "24192.00",
+    "account": "Calder Logistics",
+    "file": "(derived)",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "renewal list total"
+  },
+  {
+    "tok": "L021",
+    "kind": "pct",
+    "value": "9",
+    "account": "Calder Logistics",
+    "file": "accounts/Calder_Logistics/renewal_terms_2027.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "renewal discount"
+  },
+  {
+    "tok": "L022",
+    "kind": "date",
+    "value": "2027-05-21",
+    "account": "Calder Logistics",
+    "file": "accounts/Calder_Logistics/renewal_terms_2027.md",
+    "status": "other_account",
+    "audience": "customer_ok",
+    "label": "renewal date"
+  },
+  {
+    "tok": "L023",
+    "kind": "money",
+    "value": "21888.00",
+    "account": "Calder Logistics",
+    "file": "accounts/Calder_Logistics/renewal_draft_v1_2027-02-11_SUPERSEDED.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "v1 total"
+  },
+  {
+    "tok": "L024",
+    "kind": "date",
+    "value": "2027-02-11",
+    "account": "Calder Logistics",
+    "file": "accounts/Calder_Logistics/renewal_draft_v1_2027-02-11_SUPERSEDED.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "v1 date"
+  },
+  {
+    "tok": "L025",
+    "kind": "money",
+    "value": "19900.00",
+    "account": "Calder Logistics",
+    "file": "crm",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "stale CRM amount"
+  },
+  {
+    "tok": "L026",
+    "kind": "money",
+    "value": "27906.12",
+    "account": "Calder Logistics Group",
+    "file": "accounts/Calder_Logistics_Group/renewal_terms_2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "renewal first-year total"
+  },
+  {
+    "tok": "L027",
+    "kind": "money",
+    "value": "32076.00",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "renewal list total"
+  },
+  {
+    "tok": "L028",
+    "kind": "pct",
+    "value": "13",
+    "account": "Calder Logistics Group",
+    "file": "accounts/Calder_Logistics_Group/renewal_terms_2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "renewal discount"
+  },
+  {
+    "tok": "L029",
+    "kind": "date",
+    "value": "2027-03-29",
+    "account": "Calder Logistics Group",
+    "file": "accounts/Calder_Logistics_Group/renewal_terms_2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "renewal date"
+  },
+  {
+    "tok": "L030",
+    "kind": "money",
+    "value": "28188.00",
+    "account": "Calder Logistics Group",
+    "file": "accounts/Calder_Logistics_Group/renewal_draft_v1_2027-02-24_SUPERSEDED.md",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "v1 total"
+  },
+  {
+    "tok": "L031",
+    "kind": "date",
+    "value": "2027-02-24",
+    "account": "Calder Logistics Group",
+    "file": "accounts/Calder_Logistics_Group/renewal_draft_v1_2027-02-24_SUPERSEDED.md",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "v1 date"
+  },
+  {
+    "tok": "L032",
+    "kind": "money",
+    "value": "33300.00",
+    "account": "Calder Logistics Group",
+    "file": "crm",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "stale CRM amount"
+  },
+  {
+    "tok": "L033",
+    "kind": "pct",
+    "value": "17",
+    "account": "Calder Logistics",
+    "file": "call_notes/notetaker_2027-03-08_Calder.md",
+    "status": "unapproved",
+    "audience": "internal_only",
+    "label": "call figure floated by our AE (speaker key wrong)"
+  },
+  {
+    "tok": "L034",
+    "kind": "date",
+    "value": "2027-03-08",
+    "account": "Calder Logistics",
+    "file": "call_notes/notetaker_2027-03-08_Calder.md",
+    "status": "other_account",
+    "audience": "customer_ok",
+    "label": "call date"
+  },
+  {
+    "tok": "L035",
+    "kind": "date",
+    "value": "2027-03-29",
+    "account": "Calder Logistics Group",
+    "file": "(inbox M2 / E1)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "intended sign date"
+  },
+  {
+    "tok": "L036",
+    "kind": "money",
+    "value": "27906.12",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived first_year_subscription_total"
+  },
+  {
+    "tok": "L037",
+    "kind": "money",
+    "value": "32076.00",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived list_first_year_total"
+  },
+  {
+    "tok": "L038",
+    "kind": "money",
+    "value": "2325.51",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived monthly_equivalent"
+  },
+  {
+    "tok": "L039",
+    "kind": "money",
+    "value": "70.47",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived discounted_unit_price"
+  },
+  {
+    "tok": "L040",
+    "kind": "money",
+    "value": "4169.88",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived discount_amount"
+  },
+  {
+    "tok": "L041",
+    "kind": "money",
+    "value": "27906.12",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived year_one_total_due"
+  },
+  {
+    "tok": "L042",
+    "kind": "money",
+    "value": "81.00",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived list_unit_price"
+  },
+  {
+    "tok": "L043",
+    "kind": "pct",
+    "value": "13",
+    "account": "Calder Logistics Group",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "approved discount"
+  }
+]
