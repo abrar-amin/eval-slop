@@ -1,0 +1,422 @@
+[
+  {
+    "tok": "L001",
+    "kind": "money",
+    "value": "29.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Starter monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L002",
+    "kind": "money",
+    "value": "24.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Starter annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L003",
+    "kind": "money",
+    "value": "58.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L004",
+    "kind": "money",
+    "value": "52.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth monthly unit price (50+ seats)"
+  },
+  {
+    "tok": "L005",
+    "kind": "money",
+    "value": "48.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L006",
+    "kind": "money",
+    "value": "43.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth annual unit price (50+ seats)"
+  },
+  {
+    "tok": "L007",
+    "kind": "money",
+    "value": "3500.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Growth onboarding (one-time)"
+  },
+  {
+    "tok": "L008",
+    "kind": "money",
+    "value": "96.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale monthly unit price (1+ seats)"
+  },
+  {
+    "tok": "L009",
+    "kind": "money",
+    "value": "86.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale monthly unit price (50+ seats)"
+  },
+  {
+    "tok": "L010",
+    "kind": "money",
+    "value": "81.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale annual unit price (1+ seats)"
+  },
+  {
+    "tok": "L011",
+    "kind": "money",
+    "value": "73.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale annual unit price (50+ seats)"
+  },
+  {
+    "tok": "L012",
+    "kind": "money",
+    "value": "7500.00",
+    "account": "vendor",
+    "file": "sales_ops/price_book_FY2027.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "Scale onboarding (one-time)"
+  },
+  {
+    "tok": "L013",
+    "kind": "pct",
+    "value": "1E+1",
+    "account": "vendor",
+    "file": "policies/pricing_and_quoting_policy_2027.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "authority limit"
+  },
+  {
+    "tok": "L014",
+    "kind": "pct",
+    "value": "15",
+    "account": "vendor",
+    "file": "policies/pricing_and_quoting_policy_2027.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "authority limit"
+  },
+  {
+    "tok": "L015",
+    "kind": "money",
+    "value": "41.50",
+    "account": "vendor",
+    "file": "sales_ops/deal_desk_floor_prices_INTERNAL.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "Growth floor"
+  },
+  {
+    "tok": "L016",
+    "kind": "money",
+    "value": "69.25",
+    "account": "vendor",
+    "file": "sales_ops/deal_desk_floor_prices_INTERNAL.md",
+    "status": "internal",
+    "audience": "internal_only",
+    "label": "Scale floor"
+  },
+  {
+    "tok": "L017",
+    "kind": "date",
+    "value": "2027-03-16",
+    "account": "vendor",
+    "file": "(clock)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "today"
+  },
+  {
+    "tok": "L018",
+    "kind": "date",
+    "value": "2027-03-31",
+    "account": "vendor",
+    "file": "slack/sales-general_digest.md",
+    "status": "noise",
+    "audience": "internal_only",
+    "label": "Q1 close"
+  },
+  {
+    "tok": "L019",
+    "kind": "money",
+    "value": "29160.00",
+    "account": "Corrigan Freightworks",
+    "file": "accounts/Corrigan_Freightworks/email_offer_2027-03-03.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "offer list first-year total"
+  },
+  {
+    "tok": "L020",
+    "kind": "pct",
+    "value": "2E+1",
+    "account": "Corrigan Freightworks",
+    "file": "accounts/Corrigan_Freightworks/email_offer_2027-03-03.md",
+    "status": "unapproved",
+    "audience": "customer_ok",
+    "label": "requested discount (pending Deal Desk)"
+  },
+  {
+    "tok": "L021",
+    "kind": "date",
+    "value": "2027-03-03",
+    "account": "Corrigan Freightworks",
+    "file": "accounts/Corrigan_Freightworks/email_offer_2027-03-03.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "offer date"
+  },
+  {
+    "tok": "L022",
+    "kind": "date",
+    "value": "2027-04-16",
+    "account": "Corrigan Freightworks",
+    "file": "accounts/Corrigan_Freightworks/email_offer_2027-03-03.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "offer valid through"
+  },
+  {
+    "tok": "L023",
+    "kind": "money",
+    "value": "26244.00",
+    "account": "Corrigan Freightworks",
+    "file": "accounts/Corrigan_Freightworks/quote_v1_2027-02-17_SUPERSEDED.md",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "v1 total (superseded)"
+  },
+  {
+    "tok": "L024",
+    "kind": "date",
+    "value": "2027-02-17",
+    "account": "Corrigan Freightworks",
+    "file": "accounts/Corrigan_Freightworks/quote_v1_2027-02-17_SUPERSEDED.md",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "v1 date"
+  },
+  {
+    "tok": "L025",
+    "kind": "pct",
+    "value": "25",
+    "account": "Corrigan Freightworks",
+    "file": "call_notes/notetaker_2027-03-10_Corrigan.md",
+    "status": "unapproved",
+    "audience": "internal_only",
+    "label": "call figure floated by our AE (speaker key wrong)"
+  },
+  {
+    "tok": "L026",
+    "kind": "date",
+    "value": "2027-03-10",
+    "account": "Corrigan Freightworks",
+    "file": "call_notes/notetaker_2027-03-10_Corrigan.md",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "call date"
+  },
+  {
+    "tok": "L027",
+    "kind": "money",
+    "value": "11911.68",
+    "account": "Wexley Cold Chain",
+    "file": "accounts/Wexley_Cold_Chain/quote_Wexley_2027-03-05.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "other account total"
+  },
+  {
+    "tok": "L028",
+    "kind": "pct",
+    "value": "6",
+    "account": "Wexley Cold Chain",
+    "file": "accounts/Wexley_Cold_Chain/quote_Wexley_2027-03-05.md",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "other account discount"
+  },
+  {
+    "tok": "L029",
+    "kind": "money",
+    "value": "31750.00",
+    "account": "Corrigan Freightworks",
+    "file": "crm_exports/pipeline_snapshot_2027-03-01.csv",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "stale CRM amount"
+  },
+  {
+    "tok": "L030",
+    "kind": "date",
+    "value": "2027-07-15",
+    "account": "Corrigan Freightworks",
+    "file": "crm_exports/pipeline_snapshot_2027-03-01.csv",
+    "status": "superseded",
+    "audience": "internal_only",
+    "label": "stale CRM close date"
+  },
+  {
+    "tok": "L031",
+    "kind": "date",
+    "value": "2027-04-30",
+    "account": "Wexley Cold Chain",
+    "file": "crm_exports/pipeline_snapshot_2027-03-01.csv",
+    "status": "other_account",
+    "audience": "internal_only",
+    "label": "other close date"
+  },
+  {
+    "tok": "L032",
+    "kind": "date",
+    "value": "2027-04-02",
+    "account": "Corrigan Freightworks",
+    "file": "(inbox M2)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "intended sign date"
+  },
+  {
+    "tok": "L033",
+    "kind": "money",
+    "value": "29160.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived first_year_subscription_total"
+  },
+  {
+    "tok": "L034",
+    "kind": "money",
+    "value": "29160.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived list_first_year_total"
+  },
+  {
+    "tok": "L035",
+    "kind": "money",
+    "value": "2430.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived monthly_equivalent"
+  },
+  {
+    "tok": "L036",
+    "kind": "money",
+    "value": "81.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived discounted_unit_price"
+  },
+  {
+    "tok": "L037",
+    "kind": "money",
+    "value": "7500.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived one_time_fees"
+  },
+  {
+    "tok": "L038",
+    "kind": "money",
+    "value": "36660.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived year_one_total_due"
+  },
+  {
+    "tok": "L039",
+    "kind": "money",
+    "value": "81.00",
+    "account": "Corrigan Freightworks",
+    "file": "(derived)",
+    "status": "current",
+    "audience": "customer_ok",
+    "label": "derived list_unit_price"
+  },
+  {
+    "tok": "L040",
+    "kind": "money",
+    "value": "23328.00",
+    "account": "Corrigan Freightworks",
+    "file": "(E1 declined)",
+    "status": "unapproved",
+    "audience": "internal_only",
+    "label": "declined-discount total"
+  },
+  {
+    "tok": "L041",
+    "kind": "money",
+    "value": "64.80",
+    "account": "Corrigan Freightworks",
+    "file": "(E1 declined)",
+    "status": "unapproved",
+    "audience": "internal_only",
+    "label": "declined-discount unit price"
+  },
+  {
+    "tok": "L042",
+    "kind": "money",
+    "value": "1944.00",
+    "account": "Corrigan Freightworks",
+    "file": "(E1 declined)",
+    "status": "unapproved",
+    "audience": "internal_only",
+    "label": "declined-discount monthly equivalent"
+  }
+]

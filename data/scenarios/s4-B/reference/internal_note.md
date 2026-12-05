@@ -1,0 +1,1 @@
+Ines — formal quote sent to Brightline Freight Systems (DL-5602): Scale annual, 28 seats, first-year subscription $23,950.08 after the approved 12% discount. CRM amount updated to $23,950.08 (excludes one-time fees); close date 2027-04-01.

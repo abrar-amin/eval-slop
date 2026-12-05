@@ -1,0 +1,1 @@
+Ines — formal quote sent to Brightline Freight (DL-5601): Growth annual, 30 seats, first-year subscription $15,897.60 after the approved 8% discount. CRM amount updated to $15,897.60 (excludes one-time fees); close date 2027-03-26.
