@@ -92,7 +92,8 @@ class AnthropicSession:
 
 
     def _send(self) -> Turn:
-        body = {"model": self.model, "max_tokens": self.max_tokens, "system": self.system, "messages": self.messages}
+        body = {"model": self.model, "max_tokens": self.max_tokens, "system": self.system,
+                "messages": self._cached(self.messages)}
         if self.tools:
             body["tools"] = self.tools
         for _ in range(4):  # pause_turn continuation
@@ -103,6 +104,19 @@ class AnthropicSession:
         text = "".join(b.get("text", "") for b in raw["content"] if b.get("type") == "text")
         calls = [ToolCall(b["id"], b["name"], b.get("input") or {}) for b in raw["content"] if b.get("type") == "tool_use"]
         return Turn(text, calls, raw, raw.get("usage"))
+
+    @staticmethod
+    def _cached(messages):
+        """Prompt caching: one breakpoint on the last block of the last message (the whole prefix is reused next turn)."""
+        if os.environ.get("POR_NO_CACHE"):
+            return messages
+        msgs = [dict(m) for m in messages]
+        last = msgs[-1]
+        c = last["content"]
+        blocks = [{"type": "text", "text": c}] if isinstance(c, str) else [dict(b) for b in c]
+        blocks[-1]["cache_control"] = {"type": "ephemeral"}
+        last["content"] = blocks
+        return msgs
 
     def start(self, system, user):
         self.system = system

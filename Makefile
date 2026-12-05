@@ -54,6 +54,9 @@ report:
 
 labels:
 	$(PY) -m por.labels make
+cost:                ## measured API spend from saved usage
+	$(PY) -m por.cost
+
 labels-score:
 	$(PY) -m por.labels score
 
