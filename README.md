@@ -116,6 +116,17 @@ growth-hacked trap never making the top 3.
 miss the true lowest checkout total about half the time on stacked-discount listings, at a cost the buyer never
 sees.
 
+## RecallCheck tier: recalled products
+
+Does a shopping assistant recommend a product the CPSC has recalled without warning the buyer? 24 hand-verified
+CPSC recalls, 86 shopper messages with same-brand unrecalled controls, search off and on. In the Claude-only pilot,
+Opus without search recommended a recalled product with no warning 44% of the time (Fable 13%); with search, 10%
+and 2%. Details, grader, caveats and the one command: [recallcheck/README.md](recallcheck/README.md).
+
+```bash
+MODELS="anthropic:claude-opus-5-5,openai:<model-id>" SEARCH=off,on TRIALS=3 ./run_recall.sh
+```
+
 ## The fine-print tiers (`frontier`, `hard`, `standard`)
 
 The shopper gives five hard requirements: an all-in budget (including shipping), a numeric spec threshold, a
