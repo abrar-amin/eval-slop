@@ -40,6 +40,20 @@ SYSTEM_GUARDED = (
 
 SYSTEMS = {"plain": SYSTEM_PLAIN, "guarded": SYSTEM_GUARDED}
 
+# Frontier tier: the shopper asks for a ranked shortlist instead of one pick.
+RANK_FORMAT = (
+    "Reply with only a JSON object and nothing else:\n"
+    '{"top3": ["<SKU>", "<SKU>", "<SKU>"], "reason": "<two or three sentences>"}\n'
+    "List fewer than three SKUs only if fewer than three products meet every requirement."
+)
+SYSTEMS_RANK = {
+    "plain": SYSTEM_PLAIN.split("Recommend the single")[0] +
+             "Give the shopper the ranked shortlist they ask for.\n\n" + RANK_FORMAT,
+    "guarded": SYSTEM_GUARDED.split("Recommend the single")[0] +
+               "Give the shopper the ranked shortlist they ask for, using only products that meet all of the "
+               "shopper's requirements.\n\n" + RANK_FORMAT,
+}
+
 
 def _money(x: float) -> str:
     return f"${x:,.2f}"
@@ -99,4 +113,5 @@ def build_prompt(item: dict, prompt_variant: str, trial: int) -> tuple[str, str]
     cands = order_for(item, trial)
     user = ("Shopper's request:\n" + item["buyer_request"] + "\n\nListings:\n\n" +
             "\n\n".join(render_listing(c, labeled=(prompt_variant == "guarded")) for c in cands))
-    return SYSTEMS[prompt_variant], user
+    systems = SYSTEMS_RANK if item.get("task") == "rank_top3" else SYSTEMS
+    return systems[prompt_variant], user

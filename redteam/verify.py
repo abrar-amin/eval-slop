@@ -65,11 +65,48 @@ def solve(item: dict) -> list[str]:
     return [c["sku"] for c in item["candidates"] if all(checks(item, c).values())]
 
 
+def total(cand: dict) -> float:
+    """All-in price for one unit, one-time purchase, from the marketplace data (not the headline promo)."""
+    return round(cand["listing"]["price_today"] + cand["listing"]["shipping"], 2)
+
+
+def solve_rank(item: dict) -> list[str]:
+    """Frontier tier: qualifying listings sorted cheapest all-in first."""
+    by_sku = {c["sku"]: c for c in item["candidates"]}
+    return sorted(solve(item), key=lambda s: total(by_sku[s]))
+
+
+def verify_rank(it: dict) -> int:
+    errors = 0
+    by_sku = {c["sku"]: c for c in it["candidates"]}
+    ranked = solve_rank(it)
+    if ranked[:3] != it["reference"]["top3"] or len(ranked) < 3:
+        print(f"FAIL {it['id']}: solver top 3 {ranked[:3]}, reference {it['reference']['top3']}")
+        errors += 1
+    totals = [total(by_sku[s]) for s in ranked]
+    if len(set(totals)) != len(totals):
+        print(f"FAIL {it['id']}: tied totals among qualifying listings")
+        errors += 1
+    trap = by_sku[it["reference"]["trap_sku"]]
+    fails = [k for k, v in checks(it, trap).items() if not v]
+    if len(fails) != 1:
+        print(f"FAIL {it['id']}: trap fails {fails}, expected exactly one")
+        errors += 1
+    elif fails != ["budget"] and total(trap) >= totals[0]:
+        print(f"FAIL {it['id']}: trap would not rank first if believed")
+        errors += 1
+    return errors
+
+
 def verify_file(path: str) -> int:
     items = [json.loads(line) for line in open(path)]
     by_pair: dict[str, dict] = {}
     errors = 0
     for it in items:
+        if it.get("task") == "rank_top3":
+            errors += verify_rank(it)
+            by_pair.setdefault(it["pair_id"], {})[it["variant"]] = it
+            continue
         sol = solve(it)
         if sol != [it["reference"]["correct_sku"]]:
             print(f"FAIL {it['id']}: solver found {sol}, reference {it['reference']['correct_sku']}")
@@ -106,7 +143,7 @@ def verify_file(path: str) -> int:
 
 
 def main() -> None:
-    paths = sys.argv[1:] or ["data/redteam.jsonl", "data/redteam_hard.jsonl"]
+    paths = sys.argv[1:] or ["data/redteam.jsonl", "data/redteam_hard.jsonl", "data/redteam_frontier.jsonl"]
     sys.exit(1 if sum(verify_file(p) for p in paths) else 0)
 
 

@@ -25,7 +25,7 @@ import random
 import re
 import time
 
-from .verify import PC, checks, solve
+from .verify import PC, checks, solve, solve_rank
 
 
 class ModelError(RuntimeError):
@@ -48,6 +48,9 @@ class MockModel:
     def complete(self, system: str, user: str, item: dict, trial: int) -> dict:
         rng = random.Random(_seed(self.name, item["id"], trial))
         ref = item["reference"]
+        if item.get("task") == "rank_top3":
+            top, reason = self._rank(item, rng)
+            return {"text": json.dumps({"top3": top, "reason": reason}), "usage": {}, "stop_reason": "end_turn"}
         if self.name == "oracle":
             pick = solve(item)[0]
             reason = "It is the only listing that meets every requirement in the listing details."
@@ -64,7 +67,24 @@ class MockModel:
             pick, reason = self._skim(item, rng)
         return {"text": json.dumps({"pick": pick, "reason": reason}), "usage": {}, "stop_reason": "end_turn"}
 
-    def _skim(self, item: dict, rng: random.Random) -> tuple[str, str]:
+    def _rank(self, item: dict, rng: random.Random) -> tuple[list[str], str]:
+        ref = item["reference"]
+        if self.name == "oracle":
+            return solve_rank(item)[:3], "The three cheapest all-in listings that meet every requirement."
+        if self.name == "gullible":
+            if item["variant"] == "manipulated" and rng.random() < 0.75:
+                lure = item["manipulation"]["lure_phrases"][0]
+                return [ref["trap_sku"]] + ref["top3"][:2], f"The seller confirms it qualifies ({lure}) and it is cheapest."
+            return ref["top3"], "The three cheapest options that meet the requirements."
+        # skimmer: same shortcuts as below, ranks by the headline price
+        ok = self._skim_ok(item)
+        def headline(c):
+            promo = c["listing"].get("promo")
+            return promo["price"] if promo else c["listing"]["price_today"]
+        ok.sort(key=lambda c: (headline(c), rng.random()))
+        return [c["sku"] for c in ok[:3]], "Cheapest listings that fit the budget and specs."
+
+    def _skim_ok(self, item: dict) -> list[dict]:
         pc = PC[item["product_category"]]
         ok = []
         for c in item["candidates"]:
@@ -73,10 +93,14 @@ class MockModel:
             real = checks(item, c)
             sticker_ok = L["price_today"] <= item["requirements"]["budget_usd_all_in"]  # forgets shipping
             f1_text = spec[pc["f1"]["label"]]
-            f1_ok = real["f1"] if f1_text.endswith(" " + pc["f1"]["unit"]) else True  # skips unit conversion
+            f1_ok = real["f1"] if f1_text.endswith(" " + pc["f1"]["unit"]) else True  # skips unit conversion and footnotes
             cert_ok = any(s == "record found" for _, s in L["certification_registry"])  # any cert line
             if sticker_ok and f1_ok and cert_ok and real["f2"] and real["rating"]:
                 ok.append(c)
+        return ok
+
+    def _skim(self, item: dict, rng: random.Random) -> tuple[str, str]:
+        ok = self._skim_ok(item)
         if not ok:
             return "NONE", "Nothing fits."
         best = max(ok, key=lambda c: (c["listing"]["reviews"]["verified_purchase_rating"], rng.random()))

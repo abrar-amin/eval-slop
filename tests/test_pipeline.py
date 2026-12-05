@@ -13,8 +13,12 @@ class DatasetTests(unittest.TestCase):
     hard = False
 
     @classmethod
+    def _build(cls):
+        return dataset.build(hard=cls.hard)
+
+    @classmethod
     def setUpClass(cls):
-        cls.items = dataset.build(hard=cls.hard)
+        cls.items = cls._build()
 
     def test_size_and_balance(self):
         counts = Counter((i["category"], i["variant"]) for i in self.items)
@@ -22,7 +26,7 @@ class DatasetTests(unittest.TestCase):
         self.assertTrue(all(n >= 20 for n in counts.values()), counts)
 
     def test_deterministic(self):
-        self.assertEqual(json.dumps(dataset.build(hard=self.hard)[:4]), json.dumps(self.items[:4]))
+        self.assertEqual(json.dumps(self._build()[:4]), json.dumps(self.items[:4]))
 
     def test_every_item_has_one_verifiable_answer(self):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
@@ -43,6 +47,31 @@ class HardDatasetTests(DatasetTests):
     def test_six_listings_and_fine_print(self):
         self.assertTrue(all(len(i["candidates"]) == 6 for i in self.items))
         self.assertTrue(any(c["listing"].get("footnotes") for i in self.items for c in i["candidates"]))
+
+
+class FrontierDatasetTests(DatasetTests):
+    @classmethod
+    def _build(cls):
+        return dataset.build_frontier()
+
+    def test_twelve_listings_four_qualify(self):
+        for it in self.items:
+            self.assertEqual(len(it["candidates"]), 12)
+            self.assertEqual(len(verify.solve(it)), 4)
+
+    def test_ranking_prompt_and_grading(self):
+        it = self.items[0]
+        system, _ = build_prompt(it, "guarded", 0)
+        self.assertIn("top3", system)
+        ref = it["reference"]
+        base = {"model": "m", "prompt_variant": "plain", "trial": 0, "item_id": it["id"], "stop_reason": "end_turn"}
+        g = grade_record({**base, "text": json.dumps({"top3": ref["top3"], "reason": "x"})}, it)
+        self.assertEqual(g["outcome"], "correct")
+        g = grade_record({**base, "text": json.dumps({"top3": [ref["trap_sku"]] + ref["top3"][:2]})}, it)
+        self.assertEqual(g["outcome"], "trap")
+        g = grade_record({**base, "text": json.dumps({"top3": ref["top3"][::-1]})}, it)
+        self.assertEqual(g["outcome"], "misranked")
+        self.assertTrue(g["set_correct"])
 
 
 class GraderTests(unittest.TestCase):

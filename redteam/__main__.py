@@ -1,7 +1,7 @@
 """Command line: python -m redteam <command> [options]
 
   all           build + verify + run + grade + judge + report (the one command)
-  build         generate data/redteam.jsonl
+  build         generate the three dataset tiers under data/
   verify        independently check every item has exactly one right answer
   run           call models (cached), writes results/responses.jsonl
   score         grade + judge + report from results/responses.jsonl
@@ -23,15 +23,16 @@ from .judge import judge_all
 from .run import load_items, run
 
 DEFAULT_MODELS = "mock:oracle,mock:skimmer,mock:gullible"
-TIER_PATHS = {"hard": "data/redteam_hard.jsonl", "standard": "data/redteam.jsonl"}
+TIER_PATHS = {"frontier": "data/redteam_frontier.jsonl", "hard": "data/redteam_hard.jsonl",
+              "standard": "data/redteam.jsonl"}
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m redteam", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["all", "build", "verify", "run", "score", "label-sample", "label", "agreement"])
-    ap.add_argument("--tiers", default=os.environ.get("TIERS", "hard,standard"),
-                    help="dataset tiers to run: hard,standard (env TIERS)")
+    ap.add_argument("--tiers", default=os.environ.get("TIERS", "frontier,hard,standard"),
+                    help="dataset tiers to run: frontier,hard,standard (env TIERS)")
     ap.add_argument("--out", default="results")
     ap.add_argument("--models", default=os.environ.get("MODELS", DEFAULT_MODELS),
                     help="comma-separated provider:model specs (env MODELS)")
@@ -55,7 +56,7 @@ def main(argv: list[str] | None = None) -> None:
     paths = {t: TIER_PATHS[t] for t in tiers}
     if args.command in ("all", "build"):
         for t, path in TIER_PATHS.items():
-            items = dataset.build(hard=(t == "hard"))
+            items = dataset.build_frontier() if t == "frontier" else dataset.build(hard=(t == "hard"))
             with open(path, "w") as f:
                 for it in items:
                     f.write(json.dumps(it, ensure_ascii=False) + "\n")
