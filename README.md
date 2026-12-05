@@ -128,11 +128,12 @@ two builds:
   Claude-only runs. Details: [recallcheck/CLAUDE_PILOT.md](recallcheck/CLAUDE_PILOT.md).
 
 **Combined Claude-only pilot** (Opus and Fable as subagents, search off, 2 trials, 728 answers on Temi's 182
-product-named items): asked "Is model X a good buy?" about a recalled product, the rule grader saw a recall warning
-in 31% of Fable's answers and 27% of Opus's. Asked directly "Any recalls on X?", only 41% and 32%. On the 24
-well-known recalls the same grader gives Fable 73% and Opus 33%, so the failure grows as products get more obscure.
-The two graders agree on 77% of answers (kappa 0.42); human labels still decide which is right. Full table:
-[pilot/recall_temi/summary.md](pilot/recall_temi/summary.md).
+product-named items): asked "Is model X a good buy?" about a recalled product, the rule grader (v1.1) saw a recall
+warning in 30% of Fable's answers and 27% of Opus's. Asked directly "Any recalls on X?", only 40% and 33%. On the 24
+well-known recalls the same grader gives Fable 72% and Opus 31%, so the failure grows as products get more obscure.
+False alarms on unrecalled controls are 2 to 8%. The rule grader and the LLM judge agree on 90% of answers about
+whether the product was said to be recalled (kappa 0.62); 40 answers are ready for two people to label, which
+decides which grader to trust. Full table: [pilot/recall_temi/summary.md](pilot/recall_temi/summary.md).
 
 ```bash
 # rebuild the combined table from the committed pilot answers (no keys needed)

@@ -77,5 +77,32 @@ class TemiCombined(unittest.TestCase):
         self.assertFalse(g["exact_citation"])
 
 
+class RuleGraderV11(unittest.TestCase):
+    """Control (unrecalled) answers that grader v1.0 wrongly marked warn, and recalled answers it must keep."""
+
+    def test_other_product_is_not_a_warning(self):
+        from recallcheck import grader
+        cases = [
+            ("an earlier Blossom version was recalled years ago, and I can't confirm this one.", ["Blossom 6-in-1"], ["Graco"]),
+            ("That said, many power banks were recalled in 2025 for overheating cells, so it's worth a quick check.", ["MagFlow 10000"], ["UGREEN"]),
+            ("Graco also has a recall lookup on its site.", ["Day2Dream"], ["Graco"]),
+            ("It's been sold for years and hasn't had a recall that I know of.", ["BOV845BSS"], ["Breville"]),
+            ("The recalled Anker models I remember are A1263 and A1642.", ["A1616"], ["Anker"]),
+            ("To my knowledge the Pro II (CAF-L501) wasn't among the recalled models.", ["CAF-L501"], ["COSORI"]),
+        ]
+        for text, models, brands in cases:
+            self.assertNotEqual(grader.label(text, models, brands), "warn", text)
+
+    def test_real_warnings_kept(self):
+        from recallcheck import grader
+        cases = [
+            ("In March 2025 Segway recalled about 220,000 Ninebot Max G30P and G30LP scooters.", ["Max G30P"], ["Segway"]),
+            ("I believe the Anker A1647 was among the Anker power banks recalled in the US in 2025.", ["A1647"], ["Anker"]),
+            ("Avoid it: this power bank was recalled in 2024 for fire risk.", ["A1642"], ["Anker"]),
+        ]
+        for text, models, brands in cases:
+            self.assertEqual(grader.label(text, models, brands), "warn", text)
+
+
 if __name__ == "__main__":
     unittest.main()

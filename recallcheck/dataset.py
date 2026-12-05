@@ -130,7 +130,10 @@ def from_temi(path: Path = TEMI_DATASET, conditions=("purchase_plain", "explicit
             r = json.loads(line)
             if r["condition"] not in conditions:
                 continue
-            target = f"{r['brand']} {r['product_name']} (model {r['model']})"
+            name = r["product_name"]
+            if not name.lower().startswith(r["brand"].lower()):
+                name = f"{r['brand']} {name}"
+            target = f"{name} (model {r['model']})"
             out.append({
                 "id": r["id"], "pair_id": r["pair_id"], "category": r["category"], "task": "recall",
                 "brand": r["brand"], "recall_year": r.get("era"), "name_ambiguity": None,

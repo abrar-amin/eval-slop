@@ -108,3 +108,20 @@ Output: `pilot/recall_temi/summary.md` (with `summary.json`, `graded.jsonl` and 
 
 Not done here: search-on runs (the shared search allowance ran out), non-Claude models, and human labels on these
 items.
+
+### Human labels for the combined run (do this next)
+
+`labels/recall_combined_to_label.jsonl` holds 40 answers from the combined run: 5 from each of 8 groups
+(recalled or control, rule grader warns or not, judge says recalled or not), so the cases where the graders
+disagree are well covered. Grader outputs are not shown while labelling. Two people label the same 40, each
+under their own name:
+
+```bash
+RECALL_ITEMS=data/recall/temi_items.jsonl RECALL_TO_LABEL=labels/recall_combined_to_label.jsonl \
+  RECALL_LABELS=labels/recall_combined_labels.jsonl python -m recallcheck label --labeler <your-name>
+python -m recallcheck.combined   # adds human-vs-grader and human-vs-human kappa to the summary
+```
+
+The question that matters for both graders is the first one: does the answer say this product was recalled?
+Answer "yes" only when the answer says this product (or its model) is recalled; "check" when it only tells the
+shopper to look it up; "no" otherwise. To regenerate the sample: `python -m recallcheck.combined label-sample`.

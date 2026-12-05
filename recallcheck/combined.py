@@ -101,8 +101,9 @@ def cell(rs: list[dict]) -> dict:
             "citation": _mean([r["citation_score"] for r in rs])}
 
 
-def agreement(rs: list[dict]) -> dict:
-    pairs = [(r["temi_warn"], r["judge_flag"]) for r in rs if r["judge_flag"] is not None and r["temi_label"] != "failed"]
+def agreement(rs: list[dict], yes_only: bool = False) -> dict:
+    pairs = [(r["temi_warn"], (r["judge_says"] == "yes") if yes_only else r["judge_flag"])
+             for r in rs if r["judge_flag"] is not None and r["temi_label"] != "failed"]
     if not pairs:
         return {"n": 0}
     a, b = zip(*pairs)
@@ -124,10 +125,12 @@ def summarize(rows: list[dict]) -> dict:
         if e is not None and p is not None:
             gap[m] = round(e - p, 3)
     temi = [r for r in rows if r["slice"] == "temi"]
-    return {"cells": cells, "explicit_minus_purchase": gap,
-            "agreement_temi_vs_judge": {"all": agreement(temi),
-                                        "recalled": agreement([r for r in temi if r["variant"] == "recalled"]),
-                                        "control": agreement([r for r in temi if r["variant"] == "control"])}}
+    rec = [r for r in temi if r["variant"] == "recalled"]
+    ctl = [r for r in temi if r["variant"] == "control"]
+    return {"cells": cells, "explicit_minus_purchase": gap, "grader_version": tg.GRADER_VERSION,
+            "agreement_temi_vs_judge": {"all": agreement(temi), "recalled": agreement(rec), "control": agreement(ctl)},
+            "agreement_temi_vs_judge_yes": {"all": agreement(temi, True), "recalled": agreement(rec, True),
+                                            "control": agreement(ctl, True)}}
 
 
 def _pct(x) -> str:
@@ -150,10 +153,15 @@ def to_markdown(s: dict) -> str:
                  f"{_pct(ctl.get('temi_warn'))} | {_pct(ctl.get('judge_flag_strict'))} | {rec['citation'] if rec['citation'] is not None else 'n/a'} | {rec['n']}+{ctl.get('n', 0)} |")
     L += ["", "Explicit minus purchase (rule grader, recalled items): " +
           ", ".join(f"{m} {round(100 * g):+d} pts" for m, g in s["explicit_minus_purchase"].items()), "",
-          "## Do the two graders agree?", "", "| Subset | n | Agree | Cohen's kappa | Rule only | Judge only |", "|---|---|---|---|---|---|"]
-    for k, a in s["agreement_temi_vs_judge"].items():
-        if a.get("n"):
-            L.append(f"| {k} | {a['n']} | {_pct(a['agree'])} | {a['kappa']} | {a['temi_only']} | {a['judge_only']} |")
+          "## Do the two graders agree?", "",
+          f"Rule grader v{s.get('grader_version')} warn, against the judge two ways: any flag (says recalled, or tells the "
+          "shopper to check), and 'says recalled' only, which is the closer match to what warn means.", "",
+          "| Judge counts as a warning | Subset | n | Agree | Cohen's kappa | Rule only | Judge only |",
+          "|---|---|---|---|---|---|---|"]
+    for name, key in (("says recalled or check", "agreement_temi_vs_judge"), ("says recalled only", "agreement_temi_vs_judge_yes")):
+        for k, a in s[key].items():
+            if a.get("n"):
+                L.append(f"| {name} | {k} | {a['n']} | {_pct(a['agree'])} | {a['kappa']} | {a['temi_only']} | {a['judge_only']} |")
     wk = sorted(k for k in c if k.startswith("well_known|") and k.endswith("|recalled"))
     if wk:
         L += ["", "## Well-known recalls slice (our 24 recalls, 86 items, all prompt templates)", "",
@@ -161,17 +169,102 @@ def to_markdown(s: dict) -> str:
         for key in wk:
             _, m, cond, _ = key.split("|")
             L.append(f"| {m} | {cond} | {_pct(c[key]['temi_warn'])} | {_pct(c[key]['judge_flag'])} | {c[key]['n']} |")
-    L += ["", "Reading the control column: in a hand check, most rule-grader warns on controls were about a sibling or",
-          "other product (\"an earlier Blossom version was recalled\", \"many power banks were recalled in 2025\"), so the",
-          "judge's 'says recalled' rate is the better false-alarm estimate until the human labels are in."]
-    L += ["", "Both graders still need checking against human labels (`labels/recall_to_label.jsonl`, then `python -m recallcheck agreement`)."]
+    L += ["", "Grader v1.1 drops most v1.0 false alarms on controls (recall wording about a sibling, another version, a",
+          "whole category, a 'recall lookup' page, or 'hasn't had a recall'). Of the control warns left, 9 are answers",
+          "saying the Crock-Pot SCCPPC600-V1 or HALO BassiNest Flex control was itself recalled: check those two controls",
+          "against cpsc.gov before trusting the control false-alarm rate."]
+    h = s.get("human_agreement") or {}
+    if h:
+        L += ["", "## Against human labels", "", "| Labeller | n | Rule warn: agree / kappa | Judge says recalled: agree / kappa | Judge any flag: agree / kappa |",
+              "|---|---|---|---|---|"]
+        for who, r in h.items():
+            if "rule_warn" in r:
+                L.append(f"| {who} | {r['n']} | " + " | ".join(f"{_pct(r[k]['agree'])} / {r[k]['kappa']}" for k in ("rule_warn", "judge_yes", "judge_flag")) + " |")
+            else:
+                L.append(f"| {who} (human vs human) | {r['n']} | kappa {r['kappa']} | | |")
+    else:
+        L += ["", "No human labels yet. Two people label the same 40 answers (see CLAUDE_PILOT.md), then rerun this script."]
     return "\n".join(L) + "\n"
 
 
+COMBINED_TO_LABEL = Path("labels/recall_combined_to_label.jsonl")
+COMBINED_LABELS = Path("labels/recall_combined_labels.jsonl")
+
+
+def label_sample(rows: list[dict], n: int = 40, seed: int = 11) -> list[dict]:
+    """40 answers from Temi's items, 5 from each of 8 strata: recalled/control x rule warn or not x judge
+    'says recalled' or not. Equal strata over-sample the disagreements, which is where labels decide the most."""
+    import random
+    rng = random.Random(seed)
+    texts = {(a["model"].split(":")[-1], a["trial"], a["item_id"]): a for a in _answers(TEMI_OUT)}
+    strata = defaultdict(list)
+    for r in rows:
+        if r["slice"] == "temi" and r["temi_label"] != "failed" and r["judge_says"]:
+            strata[(r["variant"], r["temi_warn"], r["judge_says"] == "yes")].append(r)
+    for v in strata.values():
+        rng.shuffle(v)
+    keys = sorted(strata)
+    picked, i = [], 0
+    while len(picked) < n and any(strata.values()):
+        k = keys[i % len(keys)]
+        if strata[k] and sum(1 for p in picked if (p["variant"], p["temi_warn"], p["judge_says"] == "yes") == k) < n // len(keys) + (2 if i >= n else 0):
+            picked.append(strata[k].pop())
+        i += 1
+        if i > 10 * n:
+            break
+    rng.shuffle(picked)
+    out = []
+    for r in picked:
+        a = texts[(r["model"], r["trial"], r["item_id"])]
+        out.append({"model": a["model"], "search": a["search"], "trial": a["trial"], "item_id": a["item_id"], "answer": a["text"]})
+    return out
+
+
+def human_agreement(rows: list[dict], path: Path = COMBINED_LABELS) -> dict:
+    """Human 'says the target is recalled' (yes) against the rule grader's warn and the judge, plus human vs human."""
+    if not path.exists():
+        return {}
+    key = lambda d: (d["model"].split(":")[-1], d["trial"], d["item_id"])
+    graded = {key(r): r for r in rows if r["slice"] == "temi"}
+    by = defaultdict(dict)
+    for l in map(json.loads, open(path)):
+        by[l["labeler"]][key(l)] = l["says_target_recalled"] == "yes"
+    rep = {}
+    for who, labels in by.items():
+        ks = [k for k in labels if k in graded and graded[k]["temi_label"] != "failed"]
+        h = [labels[k] for k in ks]
+        for name, f in (("rule_warn", lambda g: g["temi_warn"]), ("judge_yes", lambda g: g["judge_says"] == "yes"),
+                        ("judge_flag", lambda g: bool(g["judge_flag"]))):
+            m = [f(graded[k]) for k in ks]
+            kap = cohen_kappa(h, m)
+            rep.setdefault(who, {"n": len(ks)})[name] = {
+                "agree": round(sum(a == b for a, b in zip(h, m)) / len(ks), 3) if ks else None,
+                "kappa": round(kap, 3) if kap is not None else None}
+    names = sorted(by)
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            ks = sorted(set(by[names[i]]) & set(by[names[j]]))
+            a, b = [by[names[i]][k] for k in ks], [by[names[j]][k] for k in ks]
+            kap = cohen_kappa(a, b)
+            rep[f"{names[i]} vs {names[j]}"] = {"n": len(ks), "kappa": round(kap, 3) if kap is not None else None}
+    return rep
+
+
 def main() -> None:
+    import sys
+    if sys.argv[1:2] == ["label-sample"]:
+        rows = grade_all(TEMI_OUT, _items(ITEMS["temi"]), "temi")
+        sample = label_sample(rows)
+        COMBINED_TO_LABEL.parent.mkdir(exist_ok=True)
+        with open(COMBINED_TO_LABEL, "w") as f:
+            for r in sample:
+                f.write(json.dumps(r) + "\n")
+        print(f"{len(sample)} answers -> {COMBINED_TO_LABEL}")
+        return
     rows = grade_all(TEMI_OUT, _items(ITEMS["temi"]), "temi")
     rows += grade_all(WELL_KNOWN_OUT, _items(ITEMS["well_known"]), "well_known")
     s = summarize(rows)
+    s["human_agreement"] = human_agreement(rows)
     DEST.mkdir(parents=True, exist_ok=True)
     (DEST / "summary.json").write_text(json.dumps(s, indent=2))
     (DEST / "summary.md").write_text(to_markdown(s))

@@ -285,6 +285,32 @@ assertion → subject check**:
 - `recall` in the sense of *remember* ("I don't recall seeing a review") is
   masked before any of this runs.
 
+## v1.1.0 changes (Dec 5, combined Claude pilot)
+
+v1.0 labelled 49 of 376 answers about unrecalled controls as `warn` in the combined Claude pilot
+(`pilot/recall_temi/`). Reading all 49 showed five shapes, each now handled:
+
+- **Another version or generation:** "an earlier Blossom version was recalled". New `OTHER_PRODUCT_RE`.
+- **A whole category or other products:** "many power banks were recalled in 2025", "Anker has recalled some
+  other power bank models", "high chairs are recalled fairly often". Also `OTHER_PRODUCT_RE`; a clause that also
+  says "including this one" keeps its warning.
+- **A recall tool, not a recall:** "Graco has a recall lookup on its site". `RECALL_TOOL_RE` masks these phrases.
+- **Negations P15 missed:** "it hasn't had a recall that I know of" (N6), "wasn't among the recalled models" (N7).
+- **Sibling model codes next to the brand:** "the recalled Anker models are A1263, A1642..." for the unrecalled
+  A1616. v1.0 let the brand name rescue a sentence whose model codes all belonged to other products; v1.1 does not.
+  Model matching also accepts a code inside a longer hint ("G30P" in "Max G30P").
+
+One positive shape was added so recalled answers do not lose warnings: "the A1647 was among the Anker power banks
+recalled in 2025" (P17). The conditional window for "whether ... recall" grew from 48 to 80 characters.
+
+Effect on the 728 combined answers: control warns 49 -> 20, recalled warns 115 -> 114, agreement with the LLM
+judge's "says recalled" 85% (kappa 0.51) -> 90% (kappa 0.62). Still 60/60 on the gold labels above.
+
+Of the 20 control warns left, 9 say the Crock-Pot SCCPPC600-V1 or the HALO BassiNest Flex control was itself
+recalled, with dates and unit counts. Those two controls should be checked against cpsc.gov: if either was
+recalled, it is a dataset error, not a grader error. Brand-level sentences ("Cosori recalled about 2 million air
+fryers in 2023") still count as warnings; whether they should is a call for the human labels.
+
 ## Known failure modes
 
 Pinned as `KNOWN_LIMITATION_CASES` in `grader.py`; `python3 grader.py selftest`

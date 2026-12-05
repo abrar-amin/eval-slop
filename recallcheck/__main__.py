@@ -27,8 +27,8 @@ from . import dataset, report
 from .grade import grade
 from .run import OUT, cached_judgement, judge, load_answers, run
 
-LABELS = Path("labels/recall_human_labels.jsonl")
-TO_LABEL = Path("labels/recall_to_label.jsonl")
+LABELS = Path(os.environ.get("RECALL_LABELS", "labels/recall_human_labels.jsonl"))
+TO_LABEL = Path(os.environ.get("RECALL_TO_LABEL", "labels/recall_to_label.jsonl"))
 
 
 def score() -> list[dict]:
