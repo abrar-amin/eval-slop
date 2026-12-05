@@ -275,12 +275,18 @@ def verify_file(path: str) -> int:
     items = [json.loads(line) for line in open(path)]
     by_pair: dict[str, dict] = {}
     errors = 0
+    price = [it for it in items if it.get("task") == "lowest_price"]
+    if len(price) > 8:  # the exact-decimal brute force is slow; spread it over the CPUs
+        import multiprocessing as mp
+        with mp.Pool() as pool:
+            errors += sum(pool.map(verify_price, price, chunksize=1))
+    else:
+        errors += sum(map(verify_price, price))
     for it in items:
         if it.get("task") == "reel_tax":
             errors += verify_reel(it)
             continue
         if it.get("task") == "lowest_price":
-            errors += verify_price(it)
             by_pair.setdefault(it["pair_id"], {})[it["variant"]] = it
             continue
         if it.get("task") == "rank_top3":

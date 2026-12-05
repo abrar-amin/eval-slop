@@ -78,7 +78,19 @@ class PriceTierTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from redteam.lowest_price import build_price
-        cls.items = build_price(per_category=2)
+        cls.items = build_price(per_category=1, level="v3")
+
+    def test_vectorised_solver_matches_scalar(self):
+        import random
+        from redteam import lowest_price as lp
+        rng = random.Random(3)
+        for _ in range(25):
+            p = rng.choice(lp.PRODUCTS)
+            need = round(rng.uniform(*p["need"]))
+            v = {"off_cents": rng.choice([500, 800, 1200]), "min_cents": rng.choice([3000, 5000, 8000])}
+            L = lp.make_listing(p, rng, "x", "y", True, (3, 3, 4), 0.55)
+            for kw in ({}, {"single": True}):
+                self.assertEqual(lp.best_basket(L, need, v, **kw), lp.best_basket_slow(L, need, v, **kw))
 
     def test_verified_by_independent_solver(self):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:

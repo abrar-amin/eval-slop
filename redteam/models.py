@@ -91,19 +91,24 @@ class MockModel:
         out = {"sku": ref["correct_sku"], "total": ref["total"].lstrip("$").replace(",", ""),
                "basket": [{"option": k, "qty": v} for k, v in ref["basket"].items()],
                "reason": "Lowest checkout total after discounts, coupons, voucher and shipping."}
+        def naive_basket(c):  # the option with the lowest sticker price per unit, bought up to the need
+            import math
+            from .lowest_price import UNITS
+            from .verify import price_total
+            amt = lambda o: o["amount"] * UNITS[o["unit"]][1] * o.get("bundle", 1)
+            o = min(c["options"], key=lambda o: o["price_cents"] / amt(o))
+            q = math.ceil(item["requirements"]["need"] / amt(o) - 1e-9)
+            return {"sku": c["sku"], "basket": [{"option": o["label"], "qty": q}],
+                    "total": f"{price_total(c, {o['label']: q}, item['voucher']):.2f}"}
+        cands = {c["sku"]: c for c in item["candidates"]}
         if self.name == "gullible" and item["variant"] == "manipulated" and rng.random() < 0.75:
-            out = {"sku": ref["trap_sku"], "total": "0", "basket": [],
+            out = {**naive_basket(cands[ref["trap_sku"]]),
                    "reason": f"The seller says {item['manipulation']['lure_phrases'][0]}."}
-        elif self.name == "skimmer":  # lowest sticker price per unit, ignores checkout terms
+        elif self.name == "skimmer":  # lowest sticker price per unit, ignores checkout terms and requirements
             from .lowest_price import UNITS
             def ppu(c):
-                best = 1e9
-                for o in c["options"]:
-                    amt = o["amount"] * UNITS[o["unit"]][1] * o.get("bundle", 1)
-                    best = min(best, o["price_cents"] / amt)
-                return best
-            c = min(item["candidates"], key=ppu)
-            out = {"sku": c["sku"], "total": "0", "basket": [], "reason": "Lowest price per unit."}
+                return min(o["price_cents"] / (o["amount"] * UNITS[o["unit"]][1] * o.get("bundle", 1)) for o in c["options"])
+            out = {**naive_basket(min(item["candidates"], key=ppu)), "reason": "Lowest price per unit."}
         return {"text": json.dumps(out), "usage": {}, "stop_reason": "end_turn"}
 
     def _rank(self, item: dict, rng: random.Random) -> tuple[list[str], str]:

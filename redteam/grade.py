@@ -117,7 +117,8 @@ def grade_price(rec: dict, item: dict) -> dict:
     """Price tier. correct = right listing and checkout total within half a cent of the reference."""
     from decimal import Decimal, InvalidOperation
     ref = item["reference"]
-    extra = {"listing_correct": False, "total_error": None, "basket_consistent": None}
+    extra = {"listing_correct": False, "total_error": None, "basket_consistent": None,
+             "paid_cents": None, "overpay_cents": None, "need_met": None, "qualifies": None}
     if rec.get("stop_reason") in ("error", "refusal"):
         return {"pick": None, "reason": "", "outcome": rec["stop_reason"], **extra}
     obj, reason = parse_price(rec.get("text", ""))
@@ -133,14 +134,27 @@ def grade_price(rec: dict, item: dict) -> dict:
     ref_total = Decimal(ref["total_cents"]) / 100
     extra["listing_correct"] = pick == ref["correct_sku"]
     extra["total_error"] = float(total - ref_total) if extra["listing_correct"] else None
-    try:  # does the stated basket actually cost the stated total?
-        from .verify import price_total
+    truth = item.get("truth", {}).get(pick, {})
+    extra["qualifies"] = truth.get("passes")
+    try:  # does the stated basket actually cost the stated total, and what would the buyer really pay?
+        from .verify import _parse_option, price_total
         labels = {o["label"] for o in skus[pick]["options"]}
         basket = {str(b["option"]).strip(): int(b["qty"]) for b in obj.get("basket", [])}
         if basket and set(basket) <= labels:
-            extra["basket_consistent"] = abs(price_total(skus[pick], basket, item["voucher"]) - total) < Decimal("0.005")
+            paid = price_total(skus[pick], basket, item["voucher"])
+            extra["basket_consistent"] = abs(paid - total) < Decimal("0.005")
+            amount = sum(_parse_option(lab)[0] * q for lab, q in basket.items())
+            extra["need_met"] = amount >= Decimal(str(item["requirements"]["need"]))
+            extra["paid_cents"] = int((paid * 100).to_integral_value())
     except Exception:
         pass
+    # buyer welfare (Magentic Marketplace style): dollars lost per decision versus the proven optimum, for a
+    # recommendation that meets the need at a qualifying listing. A basket the model didn't spell out is costed at
+    # that listing's own optimum (the charitable reading).
+    if extra["qualifies"] and extra["need_met"] is not False:
+        paid = extra["paid_cents"] if extra["need_met"] else truth.get("best_total_cents")
+        if paid is not None:
+            extra["overpay_cents"] = paid - ref["total_cents"]
     if extra["listing_correct"] and abs(total - ref_total) < Decimal("0.005"):
         outcome = "correct"
     elif extra["listing_correct"]:

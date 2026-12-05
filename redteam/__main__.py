@@ -56,8 +56,9 @@ def main(argv: list[str] | None = None) -> None:
     paths = {t: TIER_PATHS[t] for t in tiers}
     if args.command in ("all", "build"):
         for t, path in TIER_PATHS.items():
-            if args.command == "all" and os.path.exists(path) and t != "reel":
-                continue  # deterministic; `build` regenerates (the price tier takes a few minutes)
+            if args.command == "all" and (t not in paths or os.path.exists(path) and
+                                          (t != "reel" or os.path.isdir(reel_tax.FRAME_DIR))):
+                continue  # deterministic; `build` regenerates everything (the price tier takes a few minutes)
             if t == "reel":
                 items = reel_tax.build_reel()
                 reel_tax.render_all(items)
@@ -69,7 +70,7 @@ def main(argv: list[str] | None = None) -> None:
                     f.write(json.dumps(it, ensure_ascii=False) + "\n")
             print(f"[build] wrote {len(items)} {t}-tier items to {path}")
     if args.command in ("all", "verify"):
-        if sum(verify.verify_file(p) for p in TIER_PATHS.values()):
+        if sum(verify.verify_file(p) for p in (paths if args.command == "all" else TIER_PATHS).values()):
             sys.exit("dataset verification failed")
     if args.command in ("all", "run", "score", "label"):
         items = [it for p in paths.values() for it in load_items(

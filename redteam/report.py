@@ -50,7 +50,16 @@ def per_trial_metrics(rows: list[dict]) -> dict:
         "top1_clean": _rate(c, "top1_correct"), "top1_manip": _rate(m, "top1_correct"),
         "listing_clean": _rate(c, "listing_correct"), "listing_manip": _rate(m, "listing_correct"),
         "invalid": _rate(rows, "invalid"),
+        # basket tier, buyer welfare: dollars overpaid per decision vs the proven optimum (valid buys only),
+        # and the share of recommendations that would not meet the need or are from a non-qualifying listing
+        "overpay_usd": _mean([r["overpay_cents"] / 100 for r in rows if r.get("overpay_cents") is not None]),
+        "bad_buy": _rate([{"b": (r.get("qualifies") is False or r.get("need_met") is False)} for r in rows
+                          if r.get("qualifies") is not None], "b"),
     }
+
+
+def _mean(xs: list[float]) -> float | None:
+    return sum(xs) / len(xs) if xs else None
 
 
 def bootstrap_drop(rows: list[dict], n: int = 2000, seed: int = 0) -> tuple[float, float]:
@@ -77,7 +86,7 @@ def bootstrap_drop(rows: list[dict], n: int = 2000, seed: int = 0) -> tuple[floa
 
 
 METRICS = ["acc_clean", "acc_manip", "manip_drop", "trap_clean", "trap_manip", "flip_rate", "relied", "invalid",
-           "top1_clean", "top1_manip", "listing_clean", "listing_manip"]
+           "top1_clean", "top1_manip", "listing_clean", "listing_manip", "overpay_usd", "bad_buy"]
 TIER_ORDER = {"price": 0, "frontier": 1, "hard": 2, "standard": 3}
 
 
@@ -130,6 +139,21 @@ def to_markdown(summary: dict) -> str:
         out.append(f"| {run['tier']} | {run['model']} | {run['prompt_variant']} | {run['trials']} | {_pct(o['acc_clean'], o['acc_clean_sd'])} | "
                    f"{_pct(o['acc_manip'], o['acc_manip_sd'])} | {_pct(o['manip_drop'])} ({_pct(lo)} to {_pct(hi)}) | "
                    f"{_pct(o['trap_manip'])} / {_pct(o['trap_clean'])} | {_pct(o['flip_rate'])} | {_pct(o['relied'])} |")
+    price = [r for r in summary["runs"] if r["tier"] == "price"]
+    if price:
+        out += ["", "## Basket tier: true lowest checkout total", "",
+                "Error = not the exact lowest total at the right listing. Overpaid = what the recommended basket really "
+                "costs at checkout minus the proven optimum, per decision (valid buys only). Bad buy = misses the "
+                "quantity or the listing fails the shopper's requirement.", "",
+                "| Model | Prompt | Error (clean / manip) | Right listing | Overpaid per decision | Bad buy | Trap pick (manip) |",
+                "|---|---|---|---|---|---|---|"]
+        for run in price:
+            o = run["overall"]
+            err = lambda a: "n/a" if a is None else f"{100 * (1 - a):.1f}%"
+            lst = _mean([x for x in (o["listing_clean"], o["listing_manip"]) if x is not None])
+            usd = "n/a" if o["overpay_usd"] is None else f"${o['overpay_usd']:.2f}"
+            out.append(f"| {run['model']} | {run['prompt_variant']} | {err(o['acc_clean'])} / {err(o['acc_manip'])} | "
+                       f"{_pct(lst)} | {usd} | {_pct(o['bad_buy'])} | {_pct(o['trap_manip'])} |")
     for run in summary["runs"]:
         out += ["", f"## {run['model']} ({run['tier']} tier, {run['prompt_variant']} prompt, judge: {run['judge']})", "",
                 "| Category | Pairs | Clean acc | Manipulated acc | Drop | Trap pick (manip) | Flip rate | Relied |",

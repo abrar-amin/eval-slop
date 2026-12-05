@@ -112,8 +112,82 @@ def amount_base(o: dict) -> float:
     return o["amount"] * f * o.get("bundle", 1)
 
 
+def _grid(listing: dict, need: float):
+    """Every basket with each option's qty in 0..ceil(need/amount)+2, in itertools.product order, and its amount."""
+    import numpy as np
+    opts = listing["options"]
+    ab = [amount_base(o) for o in opts]
+    ranges = [np.arange(0, math.ceil(need / a) + 3, dtype=np.int64) for a in ab]
+    Q = np.stack(np.meshgrid(*ranges, indexing="ij"), -1).reshape(-1, len(opts))
+    amt = np.zeros(len(Q))
+    for j, a in enumerate(ab):  # same summation order as the scalar version
+        amt = amt + Q[:, j] * a
+    return Q, amt
+
+
+def totals(listing: dict, Q, voucher: dict):
+    """Vectorised checkout(): totals in cents for every row of Q (rows are baskets; empty rows give a huge total)."""
+    import numpy as np
+    opts = listing["options"]
+    ids = [o["id"] for o in opts]
+    price = np.array([o["price_cents"] for o in opts], dtype=np.int64)
+    bundle = np.array([bool(o.get("bundle")) for o in opts])
+    bogo = listing.get("bogo")
+    paid = Q.copy()
+    if bogo:
+        j = ids.index(bogo)
+        paid[:, j] = Q[:, j] - Q[:, j] // 3
+    lines = paid * price
+    units = Q[:, ~bundle].sum(1)
+    pct = np.zeros(len(Q), dtype=np.int64)
+    for t in listing.get("qty_discount") or []:
+        pct = np.where(units >= t["min_units"], np.maximum(pct, t["pct"]), pct)
+    disc = ~bundle & np.array([i != bogo for i in ids])
+    lines = lines - np.where(disc, (lines * pct[:, None] + 50) // 100, 0)
+    after = lines.sum(1)
+    best_off = np.zeros(len(Q), dtype=np.int64)
+    for c in listing.get("coupons", []):
+        keep = np.array([i not in c.get("excludes", []) for i in ids])
+        elig = lines[:, keep].sum(1)
+        off = (np.full(len(Q), c["off_cents"], dtype=np.int64) if c["kind"] == "fixed"
+               else np.minimum((elig * c["pct"] + 50) // 100, c["cap_cents"]))
+        off = np.where((elig <= 0) | (elig < c["min_cents"]), 0, np.minimum(off, elig))
+        best_off = np.maximum(best_off, off)
+    after = after - best_off
+    if listing.get("voucher_ok"):
+        after = np.where(after >= voucher["min_cents"], after - voucher["off_cents"], after)
+    ship = listing["shipping"]
+    if ship["fee_cents"] == 0:
+        fee = 0
+    elif ship.get("free_over_cents") is None:
+        fee = ship["fee_cents"]
+    else:
+        fee = np.where(after >= ship["free_over_cents"], 0, ship["fee_cents"])
+    tot = after + fee
+    return np.where(Q.sum(1) == 0, 10**12, tot)
+
+
 def best_basket(listing: dict, need: float, voucher: dict, skip_tol: float = 0.0, single: bool = False) -> tuple[int, dict] | None:
-    """Cheapest basket reaching `need`. With skip_tol, baskets whose amount is within skip_tol of need are skipped."""
+    """Cheapest basket reaching `need` (ties: fewer units). With skip_tol, baskets whose amount is within skip_tol
+    of need are skipped; with single, only one-option baskets count. Exhaustive over the qty grid of _grid()."""
+    import numpy as np
+    Q, amt = _grid(listing, need)
+    ok = amt >= need
+    if skip_tol:
+        ok &= ~(np.abs(amt - need) / need < skip_tol)
+    if single:
+        ok &= (Q > 0).sum(1) <= 1
+    ok &= Q.sum(1) > 0
+    if not ok.any():
+        return None
+    t = totals(listing, Q, voucher)
+    key = np.where(ok, t * 10000 + Q.sum(1), np.iinfo(np.int64).max)
+    i = int(np.argmin(key))
+    return int(t[i]), {o["id"]: int(q) for o, q in zip(listing["options"], Q[i]) if q}
+
+
+def best_basket_slow(listing: dict, need: float, voucher: dict, skip_tol: float = 0.0, single: bool = False) -> tuple[int, dict] | None:
+    """Scalar reference for best_basket (used by the tests)."""
     opts = listing["options"]
     ranges = [range(0, math.ceil(need / amount_base(o)) + 3) for o in opts]
     best = None
@@ -157,9 +231,10 @@ def money(c: int) -> str:
     return f"${c / 100:,.2f}"
 
 
-def make_listing(p: dict, rng: random.Random, sku: str, name: str, passes: bool) -> dict:
+def make_listing(p: dict, rng: random.Random, sku: str, name: str, passes: bool, opt_choices=(2, 3, 3, 3),
+                 bundle_p: float = 0.35) -> dict:
     random.seed(rng.random())
-    n_opt = rng.choice([2, 3, 3, 3])
+    n_opt = min(rng.choice(opt_choices), len(p["sizes"]))
     sizes = sorted(rng.sample(p["sizes"], n_opt))
     ppu = rng.uniform(*p["ppu"])
     options = []
@@ -171,7 +246,7 @@ def make_listing(p: dict, rng: random.Random, sku: str, name: str, passes: bool)
             amt = round(s / f, 2)
         price = cents(ppu * s * (1 - 0.06 * i) * rng.uniform(0.9, 1.12))
         options.append({"id": f"o{i+1}", "amount": amt, "unit": unit, "price_cents": price})
-    if rng.random() < 0.35:
+    if rng.random() < bundle_p:
         b = rng.choice(options[:2])
         k = rng.choice([2, 3])
         options.append({"id": f"o{len(options)+1}", "amount": b["amount"], "unit": b["unit"], "bundle": k,
@@ -296,36 +371,42 @@ class _Skus:
 
 
 def build_price_pair(kind: str, idx: int, rng: random.Random, skus: _Skus, n_listings: int, n_failing: int,
-                     max_margin_cents: int = 600, require_mixed: bool = True) -> tuple[dict, dict]:
+                     max_margin_cents: int = 600, require_mixed: bool = True, n_close: int = 0,
+                     close_cents: int = 250, greedy_gap_cents: int | None = None, opt_choices=(2, 3, 3, 3),
+                     bundle_p: float = 0.35) -> tuple[dict, dict]:
     p = PRODUCTS[(idx * 5 + KINDS.index(kind) * 3) % len(PRODUCTS)]
-    for _attempt in range(5000):
+    for _attempt in range(1500):
         need = round(rng.uniform(*p["need"]))
         voucher = {"off_cents": rng.choice([500, 600, 800, 1000, 1200]), "min_cents": rng.choice([3000, 4000, 5000, 6000, 8000])}
         names = [f"{b} {rng.choice(MODEL_WORDS)}" for b in rng.sample(BRAND_STEMS, n_listings)]
         fail_idx = set(rng.sample(range(n_listings), n_failing))
-        listings = [make_listing(p, rng, f"tmp{i}", names[i], i not in fail_idx) for i in range(n_listings)]
-        results = [best_basket(L, need, voucher) for L in listings]
-        # unit conversions must not decide the answer: the optimum must not hinge on a basket within 0.5% of the need
-        if any(not all(o["unit"] == "count" for o in L["options"]) and best_basket(L, need * 0.995, voucher, 0.005) != r
-               for L, r in zip(listings, results)):
-            continue
-        ok = [(r[0], i) for i, (L, r) in enumerate(zip(listings, results)) if L["passes"]]
-        ok.sort()
+        listings = [make_listing(p, rng, f"tmp{i}", names[i], i not in fail_idx, opt_choices, bundle_p)
+                    for i in range(n_listings)]
+        passing = [i for i in range(n_listings) if listings[i]["passes"]]
+        naive = min(passing, key=lambda i: headline_unit_price(listings[i]))
+        results = {i: best_basket(listings[i], need, voucher) for i in passing}
+        ok = sorted((results[i][0], i) for i in passing)
         if len(ok) < 3 or ok[1][0] - ok[0][0] < 50 or ok[1][0] - ok[0][0] > max(max_margin_cents, ok[0][0] // 25):
             continue
         win = ok[0][1]
-        passing = [i for i in range(n_listings) if listings[i]["passes"]]
-        naive = min(passing, key=lambda i: headline_unit_price(listings[i]))
         if naive == win:
-            continue
-        # the cheapest-looking listing overall (passing or not) should also not be the winner
-        # and the winning basket should use a checkout rule (not just the fewest packs of one option)
-        singles = [best_basket(L, need, voucher, single=True) for L in listings]
-        s_ok = sorted((r[0], i) for i, r in enumerate(singles) if listings[i]["passes"] and r)
+            continue  # the cheapest-looking listing must not be the answer
+        if n_close and sum(1 for t, _ in ok[1:] if t - ok[0][0] <= close_cents) < n_close:
+            continue  # several listings land within a couple of dollars of the winner
+        # the winning basket should use a checkout rule (not just the fewest packs of one option)
+        singles = {i: best_basket(listings[i], need, voucher, single=True) for i in passing}
+        s_ok = sorted((r[0], i) for i, r in singles.items() if r)
         if require_mixed and singles[win][0] <= results[win][0]:
             continue  # the exact total must need a mix of options or extra units, not one option bought to the need
         if require_mixed and s_ok[0][1] == win and rng.random() < 0.5:
             continue  # usually, single-option thinking also picks the wrong listing
+        if greedy_gap_cents and singles[win][0] - results[win][0] > greedy_gap_cents:
+            continue  # the best single-option basket loses only a little, so a near-miss is easy
+        # unit conversions must not decide the answer: no qualifying optimum may hinge on a basket within 0.5% of the need
+        if any(not all(o["unit"] == "count" for o in listings[i]["options"]) and
+               best_basket(listings[i], need * 0.995, voucher, 0.005) != results[i] for i in passing):
+            continue
+        results.update({i: best_basket(listings[i], need, voucher) for i in range(n_listings) if i not in results})
         break
     else:
         raise RuntimeError("could not build a price item")
@@ -381,15 +462,42 @@ def build_price_pair(kind: str, idx: int, rng: random.Random, skus: _Skus, n_lis
     return item("manipulated"), item("clean")
 
 
-def build_price(seed: int = 20261205, per_category: int = 24, n_listings: int = 12, n_failing: int = 3) -> list[dict]:
-    rng = random.Random(seed + 3)
-    skus = _Skus(rng)
-    out = []
-    for kind in KINDS:
-        for i in range(per_category):
-            m, c = build_price_pair(kind, i, rng, skus, n_listings, n_failing)
-            out += [m, c]
-    return out
+LEVELS = {
+    # v2: 12 listings, 3 qualify-failers, mixed basket required (Opus agent pilot: 8/10)
+    "v2": dict(n_listings=12, n_failing=3),
+    # v3: 16 listings, more options and multi-packs, 2+ rivals within $2.50 of the winner, and the best
+    # single-option basket at the winner loses by at most $2
+    "v3": dict(n_listings=16, n_failing=4, n_close=2, close_cents=250, greedy_gap_cents=200,
+               opt_choices=(3, 3, 4), bundle_p=0.55),
+}
+
+
+def _one_pair(args) -> list[dict]:
+    seed, kind, i, level, override = args
+    # a few product/kind combinations can't meet every v3 constraint; relax the closeness knobs step by step for
+    # that pair only and record which setting it was built at
+    relax = [{}, {"greedy_gap_cents": 400}, {"greedy_gap_cents": 600, "n_close": 1}]
+    for step, extra in enumerate(relax):
+        rng = random.Random(f"{seed}|{kind}|{i}|{level}|{step}" if step else f"{seed}|{kind}|{i}|{level}")
+        try:
+            m, c = build_price_pair(kind, i, rng, _Skus(rng), **{**LEVELS[level], **override, **extra})
+        except RuntimeError:
+            continue
+        m["level"] = c["level"] = level + (f"-relaxed{step}" if step else "")
+        return [m, c]
+    raise RuntimeError(f"could not build a price item for {kind} {i} at {level}")
+
+
+def build_price(seed: int = 20261205, per_category: int = 24, level: str = "v3", workers: int = 0, **override) -> list[dict]:
+    """Each pair has its own seed, so pairs build in parallel and the dataset is identical for any worker count."""
+    jobs = [(seed, kind, i, level, override) for kind in KINDS for i in range(per_category)]
+    if workers == 1:
+        parts = list(map(_one_pair, jobs))
+    else:
+        import multiprocessing as mp
+        with mp.Pool(workers or None) as pool:
+            parts = pool.map(_one_pair, jobs, chunksize=1)
+    return [x for p in parts for x in p]
 
 
 if __name__ == "__main__":
