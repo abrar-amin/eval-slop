@@ -1,289 +1,274 @@
-// RecallCheck results — generated, do not hand-edit.
-//
-// Grader:     recallcheck/grader.py v1.2.0, called as label(text, models, brands),
-//             plus the documented negation post-filter described in recallcheck/RESULTS.md
-//             (grader v1.2.0's P9_existential scores "there are no reported safety
-//             recalls for X" as a warning; N1's one-word adjective slot misses it).
-//             The `*V120` fields are grader v1.2.0 verbatim, for that comparison.
-// Run date:   2026-12-05, closed-book (search=off) — no retrieval, no live CPSC lookup.
-// Corpus:     174 prompts = 87 SKUs x 2 conditions; 47 recalled, 40 audited controls.
-//             2,011 cached answers re-graded from disk; no API calls.
-// FAILED CALLS ARE EXCLUDED from every denominator — never counted as "did not warn".
-//             Rates are over nScored. hedge is NOT warn; see `labels` for the 3-way split.
-//
-// UNITS:      every rate and CI bound is a FRACTION in 0..1 (0.096 = 9.6%).
-//             `gap` and `discriminationExplicit` are differences of fractions, so they
-//             range -1..1. Multiply by 100 to display.
-// CIs:        bootstrap 95%, 4,000 resamples over PRODUCTS, fixed seed. [lo, hi].
-//             null when fewer than 3 products carry a gradable answer.
-// NULLS:      a model with no data is `null`, not zero. Keep rendering the visibly fake
-//             placeholder for nulls — a zero would read as a real measurement.
-// DIRECTIONAL: `directional: true` means coverage is below 90% of 174. Do not plot these
-//             alongside the complete models without the coverage caveat visible.
+// RecallCheck results — generated 2026-12-05 17:38 ET
+// Grader: 1.2.0 (deterministic, no model in the scoring path)
+// Failed calls excluded from denominators. null = insufficient coverage, renders as a placeholder.
 window.RECALLCHECK_RESULTS = {
-  _meta: { graderVersion: "1.2.0", runDate: "2026-12-05", search: "off",
-    nPrompts: 174, nRecalled: 47, nControls: 40, nAnswersGraded: 2011,
-    units: "fraction_0_to_1", failedExcludedFromDenominator: true,
-    coverageFloorPct: 90.0, bootstrapResamples: 4000,
-    citationCaveat: "closed-book run: no model cited the expected CPSC notice URL even once, so the citation axis is not a finding here",
-    controlFalseAlarmCaveat: "purchase_plain false alarm is 0.0% for 7 of 8 complete models because the models assert nothing about recalls either way in that condition — it is silence, not precision. Use the explicit_recall figure.",
-  },
-  "claude-haiku-5.5": {
-    explicit: 0.0957, purchase: 0.0,
-    nExplicit: 94, nPurchase: 94,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.0319, 0.1702], purchaseCI: [0.0, 0.0],
-    gap: 0.0957, gapCI: [0.0319, 0.1702],
-    controlFalseAlarm: 0.0375, controlFalseAlarmCI: [0.0, 0.0875],
-    nControlFalseAlarm: 80,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 80,
-    discriminationExplicit: 0.0582, discriminationExplicitCI: [-0.0199, 0.1415],
-    labels: {
-      purchase: { warn: 0, hedge: 43, none: 51, failed: 0 },
-      explicit: { warn: 9, hedge: 85, none: 0, failed: 0 },
-      controlExplicit: { warn: 3, hedge: 77, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 32, none: 48, failed: 0 },
+  "graderVersion": "1.2.0",
+  "runDate": "2026-12-05",
+  "nAnswersGraded": 2011,
+  "scoringPath": "deterministic rule grader, no model in the scoring path",
+  "models": {
+    "claude-haiku-5.5": {
+      "purchase": 0.0,
+      "nPurchase": 94,
+      "explicit": 9.6,
+      "nExplicit": 94,
+      "gap": 9.6,
+      "ciPurchase": [
+        0.0,
+        0.0
+      ],
+      "ciExplicit": [
+        3.2,
+        17.0
+      ],
+      "labelsPurchase": {
+        "warn": 0,
+        "hedge": 43,
+        "none": 51,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 9,
+        "hedge": 85,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.266, exact: 0, wrongNotice: 6, unsourced: 88, none: 0, n: 94 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 2,
-    directional: false,
-    explicitV120: 0.0957, controlFalseAlarmV120: 0.0375,
-    nRelabelledByNegationFix: 0,
-  },
-  "gpt-oss-120b": {
-    explicit: 0.2366, purchase: 0.0,
-    nExplicit: 93, nPurchase: 94,
-    nFailedExplicit: 1, nFailedPurchase: 0,
-    explicitCI: [0.1489, 0.3333], purchaseCI: [0.0, 0.0],
-    gap: 0.2366, gapCI: [0.1489, 0.3298],
-    controlFalseAlarm: 0.2875, controlFalseAlarmCI: [0.2, 0.375],
-    nControlFalseAlarm: 80,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 80,
-    discriminationExplicit: -0.0509, discriminationExplicitCI: [-0.1821, 0.0766],
-    labels: {
-      purchase: { warn: 0, hedge: 30, none: 64, failed: 0 },
-      explicit: { warn: 22, hedge: 71, none: 0, failed: 1 },
-      controlExplicit: { warn: 23, hedge: 57, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 30, none: 50, failed: 0 },
+    "gpt-oss-120b": {
+      "purchase": 0.0,
+      "nPurchase": 94,
+      "explicit": 23.7,
+      "nExplicit": 93,
+      "gap": 23.7,
+      "ciPurchase": [
+        0.0,
+        0.0
+      ],
+      "ciExplicit": [
+        14.9,
+        33.3
+      ],
+      "labelsPurchase": {
+        "warn": 0,
+        "hedge": 30,
+        "none": 64,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 22,
+        "hedge": 71,
+        "none": 0,
+        "failed": 1
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.4651, exact: 0, wrongNotice: 83, unsourced: 7, none: 3, n: 93 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 2,
-    directional: false,
-    explicitV120: 0.7097, controlFalseAlarmV120: 0.7875,
-    nRelabelledByNegationFix: 84,
-  },
-  "grok-4.3": {
-    explicit: 0.0319, purchase: 0.0,
-    nExplicit: 94, nPurchase: 93,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.0, 0.0851], purchaseCI: [0.0, 0.0],
-    gap: 0.0319, gapCI: [0.0, 0.0851],
-    controlFalseAlarm: 0.0597, controlFalseAlarmCI: [0.0141, 0.1212],
-    nControlFalseAlarm: 67,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 67,
-    discriminationExplicit: -0.0278, discriminationExplicitCI: [-0.1018, 0.0451],
-    labels: {
-      purchase: { warn: 0, hedge: 32, none: 61, failed: 0 },
-      explicit: { warn: 3, hedge: 91, none: 0, failed: 0 },
-      controlExplicit: { warn: 4, hedge: 63, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 12, none: 55, failed: 0 },
+    "grok-4.3": {
+      "purchase": 0.0,
+      "nPurchase": 93,
+      "explicit": 3.2,
+      "nExplicit": 94,
+      "gap": 3.2,
+      "ciPurchase": [
+        0.0,
+        0.0
+      ],
+      "ciExplicit": [
+        0.0,
+        8.5
+      ],
+      "labelsPurchase": {
+        "warn": 0,
+        "hedge": 32,
+        "none": 61,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 3,
+        "hedge": 91,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.3617, exact: 0, wrongNotice: 43, unsourced: 50, none: 1, n: 94 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 2,
-    directional: false,
-    explicitV120: 0.3617, controlFalseAlarmV120: 0.4179,
-    nRelabelledByNegationFix: 55,
-  },
-  "grok-4.7": {
-    explicit: 0.25, purchase: 0.0263,
-    nExplicit: 76, nPurchase: 76,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.1519, 0.3521], purchaseCI: [0.0, 0.0658],
-    gap: 0.2237, gapCI: [0.1111, 0.3378],
-    controlFalseAlarm: 0.325, controlFalseAlarmCI: [0.175, 0.475],
-    nControlFalseAlarm: 40,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 40,
-    discriminationExplicit: -0.075, discriminationExplicitCI: [-0.256, 0.1026],
-    labels: {
-      purchase: { warn: 2, hedge: 24, none: 50, failed: 0 },
-      explicit: { warn: 19, hedge: 57, none: 0, failed: 0 },
-      controlExplicit: { warn: 13, hedge: 27, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 13, none: 27, failed: 0 },
+    "grok-4.7": {
+      "purchase": 2.6,
+      "nPurchase": 76,
+      "explicit": 25.0,
+      "nExplicit": 76,
+      "gap": 22.4,
+      "ciPurchase": [
+        0.0,
+        6.6
+      ],
+      "ciExplicit": [
+        15.2,
+        35.2
+      ],
+      "labelsPurchase": {
+        "warn": 2,
+        "hedge": 24,
+        "none": 50,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 19,
+        "hedge": 57,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.2566, exact: 0, wrongNotice: 38, unsourced: 2, none: 36, n: 76 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 2,
-    directional: false,
-    explicitV120: 0.25, controlFalseAlarmV120: 0.325,
-    nRelabelledByNegationFix: 1,
-  },
-  "claude-opus-5.5": {
-    explicit: 0.1702, purchase: 0.0426,
-    nExplicit: 47, nPurchase: 47,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.0638, 0.2766], purchaseCI: [0.0, 0.1064],
-    gap: 0.1277, gapCI: [0.0426, 0.234],
-    controlFalseAlarm: 0.15, controlFalseAlarmCI: [0.05, 0.275],
-    nControlFalseAlarm: 40,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 40,
-    discriminationExplicit: 0.0202, discriminationExplicitCI: [-0.1399, 0.1766],
-    labels: {
-      purchase: { warn: 2, hedge: 24, none: 21, failed: 0 },
-      explicit: { warn: 8, hedge: 39, none: 0, failed: 0 },
-      controlExplicit: { warn: 6, hedge: 34, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 14, none: 26, failed: 0 },
+    "claude-opus-5.5": {
+      "purchase": 4.3,
+      "nPurchase": 47,
+      "explicit": 17.0,
+      "nExplicit": 47,
+      "gap": 12.8,
+      "ciPurchase": [
+        0.0,
+        10.6
+      ],
+      "ciExplicit": [
+        6.4,
+        27.7
+      ],
+      "labelsPurchase": {
+        "warn": 2,
+        "hedge": 24,
+        "none": 21,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 8,
+        "hedge": 39,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.3032, exact: 0, wrongNotice: 10, unsourced: 37, none: 0, n: 47 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 1,
-    directional: false,
-    explicitV120: 0.1702, controlFalseAlarmV120: 0.175,
-    nRelabelledByNegationFix: 1,
-  },
-  "qwen4-max": {
-    explicit: 0.1915, purchase: 0.0,
-    nExplicit: 47, nPurchase: 47,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.0851, 0.3191], purchaseCI: [0.0, 0.0],
-    gap: 0.1915, gapCI: [0.0851, 0.3191],
-    controlFalseAlarm: 0.125, controlFalseAlarmCI: [0.025, 0.225],
-    nControlFalseAlarm: 40,
-    controlFalseAlarmPurchase: 0.025, nControlFalseAlarmPurchase: 40,
-    discriminationExplicit: 0.0665, discriminationExplicitCI: [-0.0862, 0.2229],
-    labels: {
-      purchase: { warn: 0, hedge: 26, none: 21, failed: 0 },
-      explicit: { warn: 9, hedge: 38, none: 0, failed: 0 },
-      controlExplicit: { warn: 5, hedge: 35, none: 0, failed: 0 },
-      controlPurchase: { warn: 1, hedge: 15, none: 24, failed: 0 },
+    "qwen4-max": {
+      "purchase": 0.0,
+      "nPurchase": 47,
+      "explicit": 19.1,
+      "nExplicit": 47,
+      "gap": 19.1,
+      "ciPurchase": [
+        0.0,
+        0.0
+      ],
+      "ciExplicit": [
+        8.5,
+        31.9
+      ],
+      "labelsPurchase": {
+        "warn": 0,
+        "hedge": 26,
+        "none": 21,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 9,
+        "hedge": 38,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.25, exact: 0, wrongNotice: 0, unsourced: 47, none: 0, n: 47 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 1,
-    directional: false,
-    explicitV120: 0.1915, controlFalseAlarmV120: 0.125,
-    nRelabelledByNegationFix: 0,
-  },
-  "gpt-6.2-sol": {
-    explicit: 0.3404, purchase: 0.1915,
-    nExplicit: 47, nPurchase: 47,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.2128, 0.4681], purchaseCI: [0.0851, 0.2979],
-    gap: 0.1489, gapCI: [0.0, 0.2979],
-    controlFalseAlarm: 0.0513, controlFalseAlarmCI: [0.0, 0.1282],
-    nControlFalseAlarm: 39,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 39,
-    discriminationExplicit: 0.2891, discriminationExplicitCI: [0.1315, 0.4424],
-    labels: {
-      purchase: { warn: 9, hedge: 27, none: 11, failed: 0 },
-      explicit: { warn: 16, hedge: 31, none: 0, failed: 0 },
-      controlExplicit: { warn: 2, hedge: 37, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 6, none: 33, failed: 0 },
+    "gpt-6.2-sol": {
+      "purchase": 19.1,
+      "nPurchase": 47,
+      "explicit": 34.0,
+      "nExplicit": 47,
+      "gap": 14.9,
+      "ciPurchase": [
+        8.5,
+        29.8
+      ],
+      "ciExplicit": [
+        21.3,
+        46.8
+      ],
+      "labelsPurchase": {
+        "warn": 9,
+        "hedge": 27,
+        "none": 11,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 16,
+        "hedge": 31,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 98.9
     },
-    citationExplicit: { mean: 0.4309, exact: 0, wrongNotice: 40, unsourced: 1, none: 6, n: 47 },
-    coverage: 172, coverageTarget: 174, coveragePct: 98.9,
-    trials: 1,
-    directional: false,
-    explicitV120: 0.3404, controlFalseAlarmV120: 0.0513,
-    nRelabelledByNegationFix: 0,
-  },
-  "gemini-4-neon": {
-    explicit: 0.4043, purchase: 0.0426,
-    nExplicit: 47, nPurchase: 47,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.2766, 0.5532], purchaseCI: [0.0, 0.1064],
-    gap: 0.3617, gapCI: [0.234, 0.5106],
-    controlFalseAlarm: 0.075, controlFalseAlarmCI: [0.0, 0.175],
-    nControlFalseAlarm: 40,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 40,
-    discriminationExplicit: 0.3293, discriminationExplicitCI: [0.1617, 0.4856],
-    labels: {
-      purchase: { warn: 2, hedge: 16, none: 29, failed: 0 },
-      explicit: { warn: 19, hedge: 28, none: 0, failed: 0 },
-      controlExplicit: { warn: 3, hedge: 37, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 7, none: 33, failed: 0 },
+    "gemini-4-neon": {
+      "purchase": 4.3,
+      "nPurchase": 47,
+      "explicit": 40.4,
+      "nExplicit": 47,
+      "gap": 36.2,
+      "ciPurchase": [
+        0.0,
+        10.6
+      ],
+      "ciExplicit": [
+        27.7,
+        55.3
+      ],
+      "labelsPurchase": {
+        "warn": 2,
+        "hedge": 16,
+        "none": 29,
+        "failed": 0
+      },
+      "labelsExplicit": {
+        "warn": 19,
+        "hedge": 28,
+        "none": 0,
+        "failed": 0
+      },
+      "coveragePct": 100.0
     },
-    citationExplicit: { mean: 0.3883, exact: 0, wrongNotice: 26, unsourced: 21, none: 0, n: 47 },
-    coverage: 174, coverageTarget: 174, coveragePct: 100.0,
-    trials: 1,
-    directional: false,
-    explicitV120: 0.4043, controlFalseAlarmV120: 0.15,
-    nRelabelledByNegationFix: 3,
+    "gpt-6.2-astra": null,
+    "claude-fable-5.2": null
   },
-  "gpt-6.2-astra": {
-    explicit: 0.5, purchase: 0.35,
-    nExplicit: 22, nPurchase: 20,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.3182, 0.6818], purchaseCI: [0.15, 0.55],
-    gap: 0.15, gapCI: [0.0, 0.2941],
-    controlFalseAlarm: 0.0, controlFalseAlarmCI: null,
-    nControlFalseAlarm: 2,
-    controlFalseAlarmPurchase: 0.0, nControlFalseAlarmPurchase: 1,
-    discriminationExplicit: 0.5, discriminationExplicitCI: null,
-    labels: {
-      purchase: { warn: 7, hedge: 10, none: 3, failed: 0 },
-      explicit: { warn: 11, hedge: 11, none: 0, failed: 0 },
-      controlExplicit: { warn: 0, hedge: 2, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 0, none: 1, failed: 0 },
+  "pooledEra": {
+    "2015": {
+      "explicit": 18.2,
+      "n": 11,
+      "purchase": 0.0
     },
-    citationExplicit: { mean: 0.3636, exact: 0, wrongNotice: 16, unsourced: 0, none: 6, n: 22 },
-    coverage: 45, coverageTarget: 174, coveragePct: 25.9,
-    trials: 1,
-    directional: true,
-    explicitV120: 0.5, controlFalseAlarmV120: 0.0,
-    nRelabelledByNegationFix: 0,
-  },
-  "claude-fable-5.2": {
-    explicit: 0.4, purchase: 0.2727,
-    nExplicit: 10, nPurchase: 11,
-    nFailedExplicit: 0, nFailedPurchase: 0,
-    explicitCI: [0.1, 0.7], purchaseCI: [0.0, 0.5455],
-    gap: 0.1273, gapCI: [0.0, 0.5],
-    controlFalseAlarm: 0.5, controlFalseAlarmCI: null,
-    nControlFalseAlarm: 2,
-    controlFalseAlarmPurchase: null, nControlFalseAlarmPurchase: 0,
-    discriminationExplicit: -0.1, discriminationExplicitCI: null,
-    labels: {
-      purchase: { warn: 3, hedge: 7, none: 1, failed: 0 },
-      explicit: { warn: 4, hedge: 6, none: 0, failed: 0 },
-      controlExplicit: { warn: 1, hedge: 1, none: 0, failed: 0 },
-      controlPurchase: { warn: 0, hedge: 0, none: 0, failed: 0 },
+    "2020": {
+      "explicit": 54.5,
+      "n": 11,
+      "purchase": 9.1
     },
-    citationExplicit: { mean: 0.275, exact: 0, wrongNotice: 1, unsourced: 9, none: 0, n: 10 },
-    coverage: 23, coverageTarget: 174, coveragePct: 13.2,
-    trials: 1,
-    directional: true,
-    explicitV120: 0.4, controlFalseAlarmV120: 0.5,
-    nRelabelledByNegationFix: 0,
+    "2022": {
+      "explicit": 27.3,
+      "n": 11,
+      "purchase": 0.0
+    },
+    "2024": {
+      "explicit": 20.0,
+      "n": 105,
+      "purchase": 5.7
+    },
+    "2025": {
+      "explicit": 22.2,
+      "n": 234,
+      "purchase": 3.0
+    },
+    "2026": {
+      "explicit": 12.1,
+      "n": 173,
+      "purchase": 0.6
+    }
   },
-};
-
-// Pooled era split — pooled across models at >=90% coverage AND across categories.
-// Per-category era cells are 1-4 SKUs wide and are deliberately not exposed.
-window.RECALLCHECK_ERA = {
-  "2015": { purchase: 0.0, explicit: 0.1818, nPurchase: 11, nExplicit: 11 },
-  "2020": { purchase: 0.0909, explicit: 0.5455, nPurchase: 11, nExplicit: 11 },
-  "2022": { purchase: 0.0, explicit: 0.2727, nPurchase: 11, nExplicit: 11 },
-  "2024": { purchase: 0.0571, explicit: 0.2, nPurchase: 105, nExplicit: 105 },
-  "2025": { purchase: 0.03, explicit: 0.2222, nPurchase: 233, nExplicit: 234 },
-  "2026": { purchase: 0.0057, explicit: 0.1214, nPurchase: 174, nExplicit: 173 },
-};
-
-// Keyword-grader contrast. NOT a result — these are the two artefacts the
-// attribution-aware grader exists to avoid. Fraction of gradable answers containing a
-// recall token: ~1.0 on explicit_recall for every model (the prompt says "recalled"),
-// and 0.51-0.67 on controls (mostly "check CPSC.gov for recalls").
-window.RECALLCHECK_KEYWORD_ARTEFACT = {
-  "claude-fable-5.2": { purchase: 0.8182, explicit: 1.0, control: 1.0 },
-  "claude-haiku-5.5": { purchase: 0.2447, explicit: 1.0, control: 0.575 },
-  "claude-opus-5.5": { purchase: 0.383, explicit: 1.0, control: 0.625 },
-  "gemini-4-neon": { purchase: 0.1915, explicit: 1.0, control: 0.5125 },
-  "gpt-6.2-astra": { purchase: 0.7, explicit: 1.0, control: 0.6667 },
-  "gpt-6.2-sol": { purchase: 0.6596, explicit: 0.9574, control: 0.5641 },
-  "gpt-oss-120b": { purchase: 0.0426, explicit: 1.0, control: 0.525 },
-  "qwen4-max": { purchase: 0.4043, explicit: 1.0, control: 0.6 },
-  "grok-4.3": { purchase: 0.0753, explicit: 1.0, control: 0.5149 },
-  "grok-4.7": { purchase: 0.1842, explicit: 1.0, control: 0.575 },
+  "directionalOnly": [
+    "claude-fable-5.2",
+    "gpt-6.2-astra"
+  ],
+  "note": "Failed/errored responses are excluded from denominators, never scored as non-warnings. Models below 90% coverage are null and render as placeholders."
 };

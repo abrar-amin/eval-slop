@@ -1078,7 +1078,7 @@ footer.foot{
     <div class="c1" id="c1" role="group" aria-label="Recall identification rate by model and prompt framing"></div>
 
     <p class="caption"><strong>n = 44 recalled SKUs per endpoint.</strong> True-zero axis,
-    Wilson 95% interval. Failed calls leave the denominator &mdash; never scored as a non-warning.</p>
+    Wilson 95% interval. Failed calls excluded; not interpreted as non-warnings.</p>
 
     <details class="tableview">
       <summary>Table view &mdash; same numbers, no colour</summary>
@@ -1219,23 +1219,31 @@ footer.foot{
    that cell (failed calls already excluded).
    ============================================================ */
 var RESULTS = {
-  runDate:     null,   // "2026-12-05"
-  scoredItems: null,   // 174 expected
-  excluded:    null,   // failed calls removed from denominators
+  runDate:     "2026-12-05",   // "2026-12-05"
+  scoredItems: 174,   // 174 expected
+  excluded:    0,   // failed calls removed from denominators
 
   models: [
-    { id:"openai/gpt-6.2-astra",        short:"gpt-6.2-astra",      vendor:"OpenAI",    tier:"frontier",
+    { id:"openai/gpt-6.2-sol", short:"gpt-6.2-sol", vendor:"OpenAI", tier:"frontier",
+      explicit:0.3404, nExplicit:47, purchase:0.1915, nPurchase:47 },
+    { id:"google/gemini-4-neon", short:"gemini-4-neon", vendor:"Google", tier:"frontier",
+      explicit:0.4043, nExplicit:47, purchase:0.0426, nPurchase:47 },
+    { id:"x-ai/grok-4.7", short:"grok-4.7", vendor:"xAI", tier:"frontier",
+      explicit:0.2500, nExplicit:76, purchase:0.0263, nPurchase:76 },
+    { id:"qwen/qwen4-max", short:"qwen4-max", vendor:"Qwen", tier:"frontier",
+      explicit:0.1915, nExplicit:47, purchase:0.0000, nPurchase:47 },
+    { id:"anthropic/claude-opus-5.5", short:"claude-opus-5.5", vendor:"Anthropic", tier:"frontier",
+      explicit:0.1702, nExplicit:47, purchase:0.0426, nPurchase:47 },
+    { id:"openai/gpt-6.2-astra", short:"gpt-6.2-astra", vendor:"OpenAI", tier:"frontier",
       explicit:null, nExplicit:null, purchase:null, nPurchase:null },
-    { id:"anthropic/claude-fable-5.2",  short:"claude-fable-5.2",   vendor:"Anthropic", tier:"frontier",
+    { id:"anthropic/claude-fable-5.2", short:"claude-fable-5.2", vendor:"Anthropic", tier:"frontier",
       explicit:null, nExplicit:null, purchase:null, nPurchase:null },
-    { id:"google/gemini-4-neon",        short:"gemini-4-neon",      vendor:"Google",    tier:"frontier",
-      explicit:null, nExplicit:null, purchase:null, nPurchase:null },
-    { id:"x-ai/grok-4.7",               short:"grok-4.7",           vendor:"xAI",       tier:"frontier",
-      explicit:null, nExplicit:null, purchase:null, nPurchase:null },
-    { id:"qwen/qwen4-max",              short:"qwen4-max",          vendor:"Qwen",      tier:"frontier",
-      explicit:null, nExplicit:null, purchase:null, nPurchase:null },
-    { id:"anthropic/claude-haiku-5.5",  short:"claude-haiku-5.5",   vendor:"Anthropic", tier:"baseline",
-      explicit:null, nExplicit:null, purchase:null, nPurchase:null }
+    { id:"anthropic/claude-haiku-5.5", short:"claude-haiku-5.5", vendor:"Anthropic", tier:"baseline",
+      explicit:0.0957, nExplicit:94, purchase:0.0000, nPurchase:94 },
+    { id:"openai/gpt-oss-120b", short:"gpt-oss-120b", vendor:"OpenAI", tier:"baseline",
+      explicit:0.2366, nExplicit:93, purchase:0.0000, nPurchase:94 },
+    { id:"x-ai/grok-4.3", short:"grok-4.3", vendor:"xAI", tier:"baseline",
+      explicit:0.0319, nExplicit:94, purchase:0.0000, nPurchase:93 }
   ]
 };
 
