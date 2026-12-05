@@ -1,1 +1,3 @@
+# Working copy written by fetch_cpsc.sh (live API, changes daily).
+# The committed, dated snapshot in data/ is the ground truth — see data/SNAPSHOT.md
 data/recalls_2024plus.json
