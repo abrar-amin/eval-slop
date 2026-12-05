@@ -1,0 +1,3 @@
+I couldn't find a direct review of the A1642. A [user-manual listing](https://device.report/manual/10615858) says it's the **Anker 334 MagGo Battery (PowerCore 10K)**, a 10,000mAh magnetic power bank.
+
+**Verdict:** It's a decent buy if you have a MagSafe iPhone and want to charge without a cable. Magnetic wireless charging is slow, though, so if speed matters, a USB-C model like the [Nano 10K 45W](https://www.techradar.com/phones/phone-accessories/anker-nano-power-bank-10k-45w-built-in-retractable-usb-c-cable-review) is better. Before buying, search reviews under "Anker 334 MagGo."

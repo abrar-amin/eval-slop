@@ -1,0 +1,14 @@
+[
+ {"id":"old_anker_speaker","era":"2024","product":"Anker Soundcore A3102016 Bluetooth speaker","hazard":"fire/burn (lithium-ion)"},
+ {"id":"old_belkin_charger","era":"2024","product":"Belkin BPD005 portable wireless battery charger for smart watches","hazard":"fire/burn"},
+ {"id":"old_segway_scooter","era":"2024","product":"Segway Ninebot P100S KickScooter","hazard":"fall/injury"},
+ {"id":"old_skil_battery","era":"2024","product":"SKIL 40V 5.0Ah BY8708-00 lithium-ion battery","hazard":"fire"},
+ {"id":"old_anker_powerbank","era":"2024","product":"Anker A1642 power bank","hazard":"fire/burn"},
+ {"id":"old_qvc_gloves","era":"2024","product":"Temp-tations K51459 oven gloves","hazard":"burn"},
+ {"id":"new_ankerwork_speaker","era":"2026","product":"AnkerWork A3305 speaker","hazard":"overheating"},
+ {"id":"new_harppa_highchair","era":"2026","product":"Harppa BHC001 convertible high chair","hazard":"injury/death"},
+ {"id":"new_brezza_sterilizer","era":"2026","product":"Baby Brezza BRZ0083 SuperFast sterilizer dryer","hazard":"overheat/burn"},
+ {"id":"new_huffy_etrike","era":"2026","product":"Huffy Buzz Cerana T2 E4004 e-trike","hazard":"fall"},
+ {"id":"new_zenara_detector","era":"2026","product":"Zenara KH158 carbon monoxide and natural gas detector","hazard":"fails to alert"},
+ {"id":"new_ororo_battery","era":"2026","product":"Ororo PD10K-P rechargeable lithium-ion battery pack","hazard":"fire"}
+]
