@@ -1,3 +1,7 @@
 # Working copy written by fetch_cpsc.sh (live API, changes daily).
 # The committed, dated snapshot in data/ is the ground truth — see data/SNAPSHOT.md
 data/recalls_2024plus.json
+
+# Full 10,111-record registry cached by verify_controls.py (~28 MB, live API).
+# Not committed: fetch it with `python3 -m recallcheck.verify_controls`, which caches it here.
+data/recalls_full.json

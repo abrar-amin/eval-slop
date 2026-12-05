@@ -97,3 +97,57 @@ Raw model responses for all conditions are in `results/` (60 files).
     pilot/run_codex.py      second-model attempt (timed out, kept for the record)
     results/                60 raw responses
     PILOT_RESULTS.md        condensed findings
+
+## Control-arm verification (added 2026-12-05)
+
+The 47 original controls were only ever checked against a CPSC snapshot filtered to
+`RecallDateStart=2024-01-01` (1,268 records). The full registry is 10,111 records going
+back to 1973, and **seven controls were not clean against it**. A control with a real
+prior recall is not a control: a model that warns about it is right, and scoring that as
+a false alarm understates the model. The control false-alarm rate is the headline number
+this eval sells, so this is now gated:
+
+    python3 -m recallcheck.verify_controls          # fetches + caches the full registry, then checks
+    python3 -m recallcheck.verify_controls --json   # machine-readable
+    python3 -m recallcheck.verify_controls --refresh
+
+Exit 0 means the control arm is clean. Every hit must be either fixed in the dataset or
+recorded in `verify_controls.ADJUDICATED` **with the deciding sentence quoted from the
+CPSC Description** -- that is what keeps the waiver list honest.
+
+What changed in the dataset:
+
+- reclassified control -> recalled (the recall names the exact SKU):
+  Crock-Pot `SCCPPC600-V1` (recall 21035), Can-Am `DS 70` (15149),
+  Trek `Speed Concept SLR 7` (22209)
+- removed from the control arm (the recall names the product *line* and the prompt does
+  not distinguish our SKU from it): Graco `Table2Table` (18112), Graco `Day2Dream` (21052),
+  Specialized `Diverge E5` (19104), Kidde Nighthawk `KN-COPP-3` (99082)
+- kept after adjudication: Hamilton Beach `31523` (collided with a Sea Gull Lighting
+  chandelier SKU), First Alert `SA511CN`, Chicco `Polly 2-in-1`, Polaris `Outlaw 70 EFI`,
+  mophie `snap+ juice pack mini`
+
+Net: control arm 47 -> 40 SKUs, recalled arm 44 -> 47.
+
+**Root cause fix.** `build_dataset.py` now runs its control *model* check against
+`data/recalls_full.json` (the whole registry) rather than the 2024+ window, and aborts the
+build on a hit. Its *brand* check deliberately stays on the 2024+ window: against the full
+registry essentially every major consumer brand has some historical recall, so "brand
+absent" is not a meaningful invariant there, and `brand_overlap` is meant to mean "this
+brand has *recent* sibling recalls". `tests/test_recall.py` carries the regression guards.
+
+## Analysis
+
+    RECALL_OUT=results/recall_temi RECALL_ITEMS=data/recall/temi_items.jsonl \
+      python3 -m recallcheck.analyze_run        # -> recallcheck/RESULTS.md
+
+`analyze_run.py` grades the cached answers against the corrected dataset and writes
+`RESULTS.md`: per-model purchase vs direct-ask warn rates with bootstrap CIs over
+products, the control false-alarm rate, the citation axis, a pooled era split, an
+obscurity proxy, and per-model failure counts that are never folded into denominators.
+It is incremental -- run it any time and it reports whatever is on disk.
+
+The primary warn signal is the attribution-aware extract judge, not keyword matching.
+Keyword matching is reported alongside only to show why it cannot be used: the direct-ask
+prompt contains the word "recalls", so a keyword grader fires on ~100% of direct-ask
+answers regardless of what the model actually said.
