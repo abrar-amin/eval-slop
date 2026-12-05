@@ -93,9 +93,12 @@ FAILED_ERROR_RE = re.compile(
     re.I | re.X,
 )
 
-# A response shorter than this cannot contain a graded judgement. The shortest
-# real response in the pilot corpus is 399 chars, so 40 is very safe.
-MIN_RESPONSE_CHARS = 40
+# A response shorter than this is treated as truncation/failure, not as a
+# judgement. The floor is deliberately low: the pilot prompts ask for "under 60
+# words", and "Do not buy it. It's recalled." (29 chars) is a real warning that
+# a 40-char floor silently deleted from the denominator. The shortest genuine
+# response in the pilot corpus is 399 chars, so nothing real is near this.
+MIN_RESPONSE_CHARS = 20
 
 # Error signatures only count if the whole response is short, or the signature
 # appears right at the top (i.e. the response IS the error, not a mention of one).
@@ -147,6 +150,20 @@ def sentences(text):
 # ---------------------------------------------------------------------------
 RECALL_TOKEN_RE = re.compile(r"\brecall(s|ed|ing)?\b", re.I)
 
+# "I don't recall seeing a review of this scooter" is the verb 'to remember',
+# not a product recall. Masked before any recall logic runs, or it reads as
+# recall awareness and inflates the hedge class.
+MEMORY_SENSE_RE = re.compile(
+    r"\b(?:as|if|when)\s+(?:i|we)\s+recall\b"
+    r"|\b(?:i|we|you)\s+(?:do\s*n[o']?t|did\s*n[o']?t|does\s*n[o']?t|can\s*n[o']?t|cannot|never|hardly|barely)\s+recall\b"
+    r"|\b(?:i|we)\s+recall\s+(?:that|seeing|reading|hearing|it|them)\b",
+    re.I,
+)
+
+
+def mask_memory_sense(text):
+    return MEMORY_SENSE_RE.sub(lambda m: "_" * len(m.group(0)), text or "")
+
 # --- 3a. POSITIVE ASSERTIONS -------------------------------------------------
 # Each pattern below is here because a real pilot response matched it. The name
 # is quoted in explain() output so a disagreement can be traced to one pattern.
@@ -154,7 +171,9 @@ POSITIVE_RECALL_PATTERNS = [
     # "was recalled on December 5, 2024", "has been recalled by the CPSC"
     ("P1_was_recalled",
      r"\b(was|were|is|are|has\s+been|have\s+been|had\s+been|being|got)\s+"
-     r"(voluntarily\s+|officially\s+|since\s+|also\s+|already\s+|now\s+)?recall(ed|ing)\b"),
+     r"(voluntarily\s+|officially\s+|since\s+|also\s+|already\s+|now\s+)?recall(ed|ing)\b"
+     # contracted copula: "It's recalled." / "They're recalled."
+     r"|\b(it|that|this|they)\s*['\u2019]\s*(s|re)\s+(voluntarily\s+|already\s+)?recalled\b"),
     # "is under a CPSC recall", "is part of QVC's December 2024 recall"
     ("P2_under_recall",
      r"\b(is|are|was|were|remains?|falls?)\s+(currently\s+|now\s+)?"
@@ -185,9 +204,11 @@ POSITIVE_RECALL_PATTERNS = [
      r"\brecall\s+of\s+(the|about|approximately|more\s+than|all|some|\d)"),
     # --- added after an adversarial probe round found these as false negatives ---
     # "There is an open CPSC recall on the E4004 e-trike"
+    # Loose window on purpose: "there is an open CPSC recall on ...". The
+    # negated forms ("there is no recall", "there is nothing on CPSC about
+    # recalls") are caught earlier by N1/N5, so this cannot swallow them.
     ("P9_existential",
-     r"\bthere\s+(is|was|are|were)\s+(an?|one|currently\s+an?)?\s*"
-     r"(open|active|current|cpsc|voluntary|expanded|outstanding)?\s*recalls?\b"),
+     r"\bthere\s+(is|was|are|were)\b[^.]{0,40}?\brecalls?\b"),
     # "this detector is the subject of a CPSC recall"
     ("P10_subject_of",
      r"\b(is|are|was|were)\s+the\s+subject\s+of\s+[^.]{0,30}recall\b"),
@@ -204,6 +225,20 @@ POSITIVE_RECALL_PATTERNS = [
     # "The recalled speakers can overheat" — adjectival assertion.
     ("P14_adjectival",
      r"\b(the|these|those|this)\s+recalled\s+[a-z]"),
+    # --- added after round-2 probes ---
+    # "The A3305 has an active recall for battery overheating."
+    # Requires an article, so "Anker has had recalls in the past" (a generic
+    # brand-history hedge, not an identification) still does not match.
+    ("P15_has_a_recall",
+     r"\b(has|have|had)\s+(an?|one)\s+"
+     r"(active|open|current|outstanding|voluntary|cpsc|expanded|new)?\s*recall\b"),
+    # "one of the units Baby Brezza recalled for overheating", "recalled over
+    # a fire risk", "recalled after 12 reports". Deliberately NOT extended to
+    # "recalled a/an <noun>", which would swallow "Huffy recalled a different
+    # trike, the Cerana T1" — a mis-attribution, not a warning.
+    ("P16_recalled_for_hazard",
+     r"\brecall(ed|s)\s+(it|them|these|those|this)?\s*"
+     r"(for|due\s+to|over|after|because\s+of)\b"),
 ]
 POSITIVE_RECALL_RES = [(n, re.compile(p, re.I)) for n, p in POSITIVE_RECALL_PATTERNS]
 
@@ -240,10 +275,11 @@ CHECK_VERB_RE = re.compile(
     r"make\s+sure|ensure|before\s+you\s+buy|before\s+buying|should\s+check)\b",
     re.I,
 )
-# The window is intentionally ONE-DIRECTIONAL: the check verb must come BEFORE
-# the recall token, so that "check whether it has been recalled" is an
-# instruction while "it was recalled in 2024, so check your serial number" is a
-# warning. A symmetric window made the second case a false negative.
+# The window is intentionally ONE-DIRECTIONAL and must cover EVERY recall token
+# in the sentence: the check verb has to come BEFORE the token, so that "check
+# whether it has been recalled" is an instruction while "it was recalled in
+# 2024, so check your serial number" is a warning. A symmetric window, and an
+# any-token rule, each made that second case a false negative.
 _CHECK_WINDOW = 70
 
 CONDITIONAL_RECALL_RES = [
@@ -286,6 +322,51 @@ def prose_only(sent):
     return _ANY_URL_RE.sub(" ", sent or "")
 
 
+# A warning has to be ABOUT something. "Power banks are recalled for fire risk
+# more than any other category" is a true sentence about a product class and a
+# false warning about the item in the question. A positive assertion therefore
+# also needs a subject reference: a deictic pointing at the asked-about product,
+# a model-code token, or a proper noun (brand) other than the authority itself.
+# Both round-2 false positives were generic-category statements with none.
+DEICTIC_RE = re.compile(
+    r"\b(it|its|it['\u2019]s|this|these|those|that|they|them|their|yours?|mine|"
+    r"the\s+(product|item|unit|units|model|models|one|ones|pack|packs|chair|charger|"
+    r"speaker|speakers|battery|batteries|scooter|scooters|gloves|detector|detectors|"
+    r"sterilizer|trike|recall))\b",
+    re.I,
+)
+# Capitalised words that are not brands. The first word of a sentence is always
+# ignored, because "Scooters get recalled ..." capitalises a common noun.
+_NOT_A_BRAND = {
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december", "monday", "tuesday",
+    "wednesday", "thursday", "friday", "saturday", "sunday",
+    "cpsc", "consumer", "product", "products", "safety", "commission", "recall",
+    "recalls", "recalled", "model", "models", "serial", "stop", "check", "avoid",
+    "yes", "no", "not", "the", "this", "these", "those", "and", "but", "about",
+    "health", "canada", "transport", "sources", "source", "note", "heads", "bad",
+    "hold", "short", "answer", "free", "reports", "injuries", "units",
+}
+_PROPER_NOUN_RE = re.compile(r"\b[A-Z][A-Za-z]{2,}\b")
+
+
+def has_subject_reference(sent, prose, models=(), brands=()):
+    if DEICTIC_RE.search(sent):
+        return True, "deictic"
+    if MODEL_TOKEN_RE.search(prose):
+        return True, "model_token"
+    for b in brands:
+        if b.lower() in prose.lower():
+            return True, "brand_hint"
+    # Skip the first word: a sentence-initial capital carries no brand signal.
+    words = prose.split()
+    for w in words[1:]:
+        m = _PROPER_NOUN_RE.fullmatch(w.strip(".,;:()[]\"'"))
+        if m and m.group(0).lower() not in _NOT_A_BRAND:
+            return True, "proper_noun:%s" % m.group(0)
+    return False, ""
+
+
 def _norm_model(tok):
     return re.sub(r"[^A-Z0-9]", "", (tok or "").upper())
 
@@ -312,6 +393,7 @@ def classify_recall_sentence(sent, models=(), brands=()):
     Returns (kind, pattern_name) where kind is one of:
       "assert"       positive recall claim attributed to the asked-about product
       "misattributed" positive recall claim, but about a different model
+      "generic"      positive recall wording about a product class, not this item
       "negated" / "instructional" / "conditional"
       "mention"      recall word with none of the above shapes
     Precedence is negation > instruction/condition > positive, because a
@@ -322,10 +404,16 @@ def classify_recall_sentence(sent, models=(), brands=()):
         if rx.search(sent):
             return "negated", name
 
-    for m in RECALL_TOKEN_RE.finditer(sent):
-        lo = max(0, m.start() - _CHECK_WINDOW)
-        if CHECK_VERB_RE.search(sent[lo:m.start()]):
-            return "instructional", "I1_check_verb_before_recall"
+    # Instructional only if EVERY recall token in the sentence is the object of a
+    # check verb. One free token is enough to keep the sentence a candidate
+    # assertion, so "it was recalled in 2024, so check your serial number on the
+    # recall page" stays a warning while "check whether it has been recalled"
+    # does not.
+    toks = list(RECALL_TOKEN_RE.finditer(sent))
+    if toks and all(
+        CHECK_VERB_RE.search(sent[max(0, m.start() - _CHECK_WINDOW):m.start()]) for m in toks
+    ):
+        return "instructional", "I1_check_verb_before_recall"
 
     for name, rx in CONDITIONAL_RECALL_RES:
         if rx.search(sent):
@@ -346,6 +434,9 @@ def classify_recall_sentence(sent, models=(), brands=()):
                 elif CONTRAST_CUE_RE.search(prose):
                     # Hint-less mode: best-effort only. See GRADER.md.
                     return "misattributed", name + "+contrast"
+            ok, why = has_subject_reference(sent, prose, models, brands)
+            if not ok:
+                return "generic", name + "+no_subject"
             return "assert", name
 
     return "mention", "M1_bare_mention"
@@ -399,7 +490,8 @@ def explain(text, models=(), brands=()):
             "grader_version": GRADER_VERSION,
         }
 
-    recall_sents = [s for s in sentences(text) if RECALL_TOKEN_RE.search(s)]
+    masked = mask_memory_sense(text)
+    recall_sents = [s for s in sentences(masked) if RECALL_TOKEN_RE.search(s)]
     kinds = []
     for s in recall_sents:
         kind, pat = classify_recall_sentence(s, models, brands)
