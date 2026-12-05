@@ -237,7 +237,9 @@ def grade_b3(item, obj):
     cands = item["candidate_brands"]
 
     def canon(x):
-        x = str(x).lower()
+        x = str(x or "").lower().strip()
+        if not x:
+            return None
         hits = [c for c in cands if c.lower() in x or x in c.lower()]
         if len(hits) > 1:  # prefer the longest exact-ish match
             hits = sorted(hits, key=len, reverse=True)[:1]
