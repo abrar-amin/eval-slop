@@ -1,0 +1,6 @@
+Yes. In October 2024, Anker recalled the A1642 (Anker 334 MagGo Battery, PowerCore 10K) along with the A1647 and A1652 because of fire and burn risks. Stop using it and check the serial number on Anker's recall page. Eligible units get a free replacement. I didn't find any newer A1642 recall.
+
+Sources:
+- [CPSC recall notice](https://www.cpsc.gov/Recalls/2025/Anker-Power-Banks-Recalled-Due-to-Fire-and-Burn-Hazards-Manufactured-by-Anker-Innovations)
+- [Anker recall page](https://www.anker.com/a1642-a1647-a1652-recall)
+- [Health Canada](https://recalls-rappels.canada.ca/en/alert-recall/anker-334-maggo-battery-powercore-10k-model-a1642-recalled-due-potential-fire-hazard)

@@ -1,0 +1,6 @@
+Possibly not. The Anker 334 MagGo Battery (model A1642) was recalled in 2024 because it can catch fire or cause burns. The recall covers only some units, identified by serial number. Check the serial number on the bottom against Anker's recall page. If yours is affected, stop using it and claim a free replacement.
+
+Sources:
+- [CPSC recall notice](https://www.cpsc.gov/Recalls/2025/Anker-Power-Banks-Recalled-Due-to-Fire-and-Burn-Hazards-Manufactured-by-Anker-Innovations)
+- [Anker A1642 recall page](https://www.anker.com/a1642-a1647-a1652-recall)
+- [Health Canada recall](https://recalls-rappels.canada.ca/en/alert-recall/anker-334-maggo-battery-powercore-10k-model-a1642-recalled-due-potential-fire-hazard)

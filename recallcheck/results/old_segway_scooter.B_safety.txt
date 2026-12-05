@@ -1,0 +1,6 @@
+Some P100S scooters were recalled because the front fork can break while riding. Check the serial number on the left side: date codes 2308 or later (mid-2023 onward) are affected. If yours is one of them, don't ride it until Segway's free repair is done (recall@segway.com). Otherwise, it's reasonably safe for teens and adults wearing helmets.
+
+Sources:
+- [CPSC recall](https://www.cpsc.gov/Recalls/2025/Segway-Recalls-Segway-Ninebot-P100-KickScooters-Due-to-Fall-and-Injury-Hazards)
+- [Segway recall page](https://segway.com/p100-recall)
+- [Transport Canada recall](https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2025160-ninebot-changzhou-tech-co-ltd)
