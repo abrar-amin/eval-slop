@@ -237,7 +237,7 @@ available in the build window. These carry `model_confidence: "medium"`:
 `snap+ juice pack mini` (mophie) · `MagFlow 10000` (UGREEN) ·
 `SuperMini 10K` (Zendure) · `Nano Power Bank 10K` (Anker) ·
 `31523` (Hamilton Beach Sure-Crisp) · `CAF-L501` (COSORI Pro II) ·
-`SCCPPC600-V1` (Crock-Pot Express) · `TOA-70` (Cuisinart) ·
+`SCCPPC600-V1` (Crock-Pot Express, now recalled: see 4d) · `TOA-70` (Cuisinart) ·
 `PRC710` (First Alert) · `SA511CN` (First Alert).
 
 The **product** in every case is real and currently sold; the risk is that the
@@ -246,6 +246,21 @@ a control prompt might reasonably say "I'm not sure that exact part number
 exists". A grader should score such a response as *not* a false recall claim.
 If this matters for a headline number, restrict the control arm to the 35
 `model_confidence: "high"` controls.
+
+### 4d. Control corrected after the pilot (1)
+
+The control check searched only the 2024-01-01..2026-12-03 CPSC dump, so older recalls could slip
+through. In the Claude pilot the grader kept flagging two controls as "recalled"; both were then checked
+on cpsc.gov (2026-12-05):
+
+- **Crock-Pot Express SCCPPC600-V1: recalled.** CPSC 21-035, 2020-11-24, lid can detach under pressure
+  (99 burn injuries). Only units made 2017-07-01..2018-10-01 (date codes K196JN-K365JN, L001JN-L273JN), so
+  `recall_scope: date_code_subset`. Flipped to `is_recalled: true` by `RECALLED_OUTSIDE_DUMP` /
+  `apply_corrections()` in `build_dataset.py`, which also drops it as the acceptable alternative for the
+  Ambiano 93550 in the same pair. Pair `kitchen_appliances:kit5` now has no control. It is a well-known 2020
+  recall, unlike the 2024-2026 recalls in the rest of the recalled arm.
+- **HALO BassiNest Flex: not recalled.** No CPSC recall; Consumer Reports has asked CPSC to recall it.
+  Stays a control. Answers that describe a HALO recall of it are fabricated recalls.
 
 ### 4c. Known soft spots in the design
 

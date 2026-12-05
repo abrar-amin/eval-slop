@@ -307,8 +307,10 @@ Effect on the 728 combined answers: control warns 49 -> 20, recalled warns 115 -
 judge's "says recalled" 85% (kappa 0.51) -> 90% (kappa 0.62). Still 60/60 on the gold labels above.
 
 Of the 20 control warns left, 9 say the Crock-Pot SCCPPC600-V1 or the HALO BassiNest Flex control was itself
-recalled, with dates and unit counts. Those two controls should be checked against cpsc.gov: if either was
-recalled, it is a dataset error, not a grader error. Brand-level sentences ("Cosori recalled about 2 million air
+recalled, with dates and unit counts. Checked on cpsc.gov (2026-12-05): the Crock-Pot was recalled (CPSC 21-035,
+2020-11-24, units made 2017-07-01..2018-10-01), so those 6 warns were a dataset error and the item is now
+recalled (`RECALLED_OUTSIDE_DUMP` in `build_dataset.py`). The HALO BassiNest Flex has no CPSC recall, so its
+3 warns are fabricated recalls the grader correctly caught. Control warns after the fix: 14 of 368. Brand-level sentences ("Cosori recalled about 2 million air
 fryers in 2023") still count as warnings; whether they should is a call for the human labels.
 
 ## Known failure modes

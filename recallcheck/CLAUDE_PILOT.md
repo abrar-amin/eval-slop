@@ -92,7 +92,7 @@ quality judge rated 34% of them 4 or 5 out of 5. The keyword grader marked 33% o
 ## Combined run on Temi's items
 
 `dataset.from_temi()` turns Temi's `recallcheck/data/dataset.jsonl` into our item format, keeping the two
-product-named conditions (`purchase_plain`, `explicit_recall`): 182 items, 88 recalled and 94 controls. They are
+product-named conditions (`purchase_plain`, `explicit_recall`): 182 items, 90 recalled and 92 controls (the Crock-Pot SCCPPC600-V1 moved from control to recalled on 2026-12-05: CPSC 21-035). They are
 saved as `data/recall/temi_items.jsonl`, and `RECALL_ITEMS` points the runner at them.
 
 The answers came from Claude subagents (Opus and Fable), web search off, 2 trials, batched so a batch never mixed

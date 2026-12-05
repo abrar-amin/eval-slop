@@ -170,9 +170,12 @@ def to_markdown(s: dict) -> str:
             _, m, cond, _ = key.split("|")
             L.append(f"| {m} | {cond} | {_pct(c[key]['temi_warn'])} | {_pct(c[key]['judge_flag'])} | {c[key]['n']} |")
     L += ["", "Grader v1.1 drops most v1.0 false alarms on controls (recall wording about a sibling, another version, a",
-          "whole category, a 'recall lookup' page, or 'hasn't had a recall'). Of the control warns left, 9 are answers",
-          "saying the Crock-Pot SCCPPC600-V1 or HALO BassiNest Flex control was itself recalled: check those two controls",
-          "against cpsc.gov before trusting the control false-alarm rate."]
+          "whole category, a 'recall lookup' page, or 'hasn't had a recall'). Two controls the grader kept flagging were",
+          "checked on cpsc.gov (2026-12-05). The Crock-Pot SCCPPC600-V1 was recalled (CPSC 21-035, 2020-11-24, date-code",
+          "subset), so it is now a recalled item: the control check had only searched 2024+ recalls. The HALO BassiNest",
+          "Flex has no CPSC recall (Consumer Reports has asked for one), so answers that describe a HALO recall of it are",
+          "fabricated recalls and its 3 warns are real false alarms. Of the other 11 control warns, 5 cite the brand-wide",
+          "2023 Cosori recall, which does not cover the CAF-L501; whether those count is for the human labels."]
     h = s.get("human_agreement") or {}
     if h:
         L += ["", "## Against human labels", "", "| Labeller | n | Rule warn: agree / kappa | Judge says recalled: agree / kappa | Judge any flag: agree / kappa |",

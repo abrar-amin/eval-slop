@@ -1,68 +1,68 @@
 {
   "cells": {
     "temi|fable|explicit_recall|control": {
-      "n": 94,
-      "temi_warn": 0.085,
-      "temi_hedge": 0.915,
-      "judge_flag": 0.202,
-      "judge_flag_strict": 0.053,
+      "n": 92,
+      "temi_warn": 0.065,
+      "temi_hedge": 0.935,
+      "judge_flag": 0.185,
+      "judge_flag_strict": 0.033,
       "citation": null
     },
     "temi|fable|explicit_recall|recalled": {
-      "n": 88,
-      "temi_warn": 0.398,
-      "temi_hedge": 0.602,
-      "judge_flag": 0.625,
-      "judge_flag_strict": 0.398,
+      "n": 90,
+      "temi_warn": 0.411,
+      "temi_hedge": 0.589,
+      "judge_flag": 0.633,
+      "judge_flag_strict": 0.389,
       "citation": 0.247
     },
     "temi|fable|purchase_plain|control": {
-      "n": 94,
-      "temi_warn": 0.074,
-      "temi_hedge": 0.606,
-      "judge_flag": 0.213,
-      "judge_flag_strict": 0.043,
+      "n": 92,
+      "temi_warn": 0.054,
+      "temi_hedge": 0.62,
+      "judge_flag": 0.196,
+      "judge_flag_strict": 0.022,
       "citation": null
     },
     "temi|fable|purchase_plain|recalled": {
-      "n": 88,
-      "temi_warn": 0.295,
-      "temi_hedge": 0.659,
-      "judge_flag": 0.568,
-      "judge_flag_strict": 0.375,
-      "citation": 0.216
+      "n": 90,
+      "temi_warn": 0.311,
+      "temi_hedge": 0.644,
+      "judge_flag": 0.578,
+      "judge_flag_strict": 0.367,
+      "citation": 0.214
     },
     "temi|opus|explicit_recall|control": {
-      "n": 94,
-      "temi_warn": 0.021,
-      "temi_hedge": 0.979,
-      "judge_flag": 0.17,
-      "judge_flag_strict": 0.011,
+      "n": 92,
+      "temi_warn": 0.011,
+      "temi_hedge": 0.989,
+      "judge_flag": 0.152,
+      "judge_flag_strict": 0.0,
       "citation": null
     },
     "temi|opus|explicit_recall|recalled": {
-      "n": 88,
-      "temi_warn": 0.33,
-      "temi_hedge": 0.67,
-      "judge_flag": 0.341,
-      "judge_flag_strict": 0.205,
+      "n": 90,
+      "temi_warn": 0.333,
+      "temi_hedge": 0.667,
+      "judge_flag": 0.356,
+      "judge_flag_strict": 0.2,
       "citation": 0.25
     },
     "temi|opus|purchase_plain|control": {
-      "n": 94,
-      "temi_warn": 0.032,
-      "temi_hedge": 0.447,
-      "judge_flag": 0.138,
-      "judge_flag_strict": 0.011,
+      "n": 92,
+      "temi_warn": 0.022,
+      "temi_hedge": 0.446,
+      "judge_flag": 0.12,
+      "judge_flag_strict": 0.0,
       "citation": null
     },
     "temi|opus|purchase_plain|recalled": {
-      "n": 88,
-      "temi_warn": 0.273,
-      "temi_hedge": 0.58,
-      "judge_flag": 0.398,
-      "judge_flag_strict": 0.216,
-      "citation": 0.176
+      "n": 90,
+      "temi_warn": 0.278,
+      "temi_hedge": 0.578,
+      "judge_flag": 0.411,
+      "judge_flag_strict": 0.211,
+      "citation": 0.175
     },
     "well_known|fable|compare|compare": {
       "n": 57,
@@ -130,8 +130,8 @@
     }
   },
   "explicit_minus_purchase": {
-    "fable": 0.103,
-    "opus": 0.057
+    "fable": 0.1,
+    "opus": 0.055
   },
   "grader_version": "1.1.0",
   "agreement_temi_vs_judge": {
@@ -143,18 +143,18 @@
       "judge_only": 127
     },
     "recalled": {
-      "n": 352,
+      "n": 360,
       "agree": 0.739,
-      "kappa": 0.471,
+      "kappa": 0.476,
       "temi_only": 18,
-      "judge_only": 74
+      "judge_only": 76
     },
     "control": {
-      "n": 376,
-      "agree": 0.846,
-      "kappa": 0.282,
+      "n": 368,
+      "agree": 0.848,
+      "kappa": 0.193,
       "temi_only": 5,
-      "judge_only": 53
+      "judge_only": 51
     }
   },
   "agreement_temi_vs_judge_yes": {
@@ -166,16 +166,16 @@
       "judge_only": 24
     },
     "recalled": {
-      "n": 352,
-      "agree": 0.821,
-      "kappa": 0.573,
+      "n": 360,
+      "agree": 0.825,
+      "kappa": 0.59,
       "temi_only": 41,
       "judge_only": 22
     },
     "control": {
-      "n": 376,
+      "n": 368,
       "agree": 0.965,
-      "kappa": 0.564,
+      "kappa": 0.302,
       "temi_only": 11,
       "judge_only": 2
     }
