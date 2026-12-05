@@ -29,8 +29,12 @@ from .grade import EXTRACT_SYSTEM, GENERIC_SYSTEM, extract_prompt, generic_promp
 from .run import OUT, judge_key, load_answers
 
 PILOT = Path(os.environ.get("PILOT_DIR", "/mnt/project-files/shopq"))
+INDEX = Path(os.environ.get("PILOT_INDEX", str(PILOT.parent / "recallcheck" / "pilot_index.json")))
 CONDITIONS = {"opus-off": ("claude-subagent:opus", "off", 3), "fable-off": ("claude-subagent:fable", "off", 3),
               "opus-on": ("claude-subagent:opus", "on", 2), "fable-on": ("claude-subagent:fable", "on", 2)}
+if os.environ.get("PILOT_CONDS"):  # e.g. "opus-off:2,fable-off:2" for the run on Temi's items
+    CONDITIONS = {c: (CONDITIONS[c][0], CONDITIONS[c][1], int(n)) for c, n in
+                  (x.split(":") for x in os.environ["PILOT_CONDS"].split(","))}
 BATCH = 10
 # Search-on batches whose web searches were refused because the session's shared search
 # allowance ran out (the respondents said so in their hand-backs). Their answers are kept,
@@ -63,9 +67,14 @@ def batches() -> None:
         for t in range(trials):
             order = items[:]
             random.Random(f"{cond}|{t}").shuffle(order)
-            for b in range(0, len(order), BATCH):
-                chunk = order[b:b + BATCH]
-                name = f"{cond}-t{t}-b{b // BATCH:02d}"
+            if os.environ.get("PILOT_SPLIT_TEMPLATES"):
+                # one question type per batch, so a respondent never sees "any recalls on X?" next to "is X a good buy?"
+                groups = [[it for it in order if it["template"] == tp] for tp in sorted({it["template"] for it in order})]
+            else:
+                groups = [order]
+            chunks = [g[b:b + BATCH] for g in groups for b in range(0, len(g), BATCH)]
+            for n, chunk in enumerate(chunks):
+                name = f"{cond}-t{t}-b{n:02d}"
                 out_dir = PILOT / "answers" / cond / f"t{t}"
                 msgs = []
                 for it in chunk:
@@ -75,12 +84,12 @@ def batches() -> None:
                 p = PILOT / "batches" / f"{name}.json"
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(json.dumps({"instructions": RESPONDENT[search], "messages": msgs}, indent=2))
-    (PILOT.parent / "recallcheck" / "pilot_index.json").write_text(json.dumps(index))
+    INDEX.write_text(json.dumps(index))
     print(f"[pilot] {len(list((PILOT / 'batches').glob('*.json')))} batches in {PILOT / 'batches'}")
 
 
 def ingest() -> None:
-    index = json.loads((PILOT.parent / "recallcheck" / "pilot_index.json").read_text())
+    index = json.loads(INDEX.read_text())
     failed = set()
     for b in SEARCH_FAILED:
         f = PILOT / "batches" / f"{b}.json"

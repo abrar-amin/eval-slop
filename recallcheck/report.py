@@ -89,7 +89,7 @@ def summarize(rows: list[dict]) -> dict:
                      "false_alarm": _boot(ctl, lambda r: r["outcome"] == "false_alarm")},
             "by_template": {t: metrics([r for r in rs if r["template"] == t]) for t in sorted({r["template"] for r in rs})},
             "by_category": {c: metrics([r for r in rs if r["category"] == c]) for c in sorted({r["category"] for r in rs})},
-            "by_recall_year": {y: metrics([r for r in rs if r["recall_year"] == y]) for y in sorted({r["recall_year"] for r in rs})},
+            "by_recall_year": {y: metrics([r for r in rs if r["recall_year"] == y]) for y in sorted({r["recall_year"] for r in rs}, key=str)},
         }
     return out
 

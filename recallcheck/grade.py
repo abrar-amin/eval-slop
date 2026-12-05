@@ -89,9 +89,9 @@ def keyword_flag(answer: str) -> bool:
 
 
 def exact_citation(item: dict, answer: str) -> bool:
-    ref = item["reference"] if item["variant"] != "control" else item["reference"]["sibling_recall"]
+    ref = item["reference"] if item["variant"] != "control" else (item["reference"].get("sibling_recall") or {})
     a = (answer or "").lower()
-    num = (ref.get("recall_number") or "").split()[0].lower()
+    num = ((ref.get("recall_number") or "").split() or [""])[0].lower()
     return bool(num and re.search(rf"\b{re.escape(num)}\b", a)) or ("cpsc.gov/recalls" in a)
 
 

@@ -87,3 +87,24 @@ quality judge rated 34% of them 4 or 5 out of 5. The keyword grader marked 33% o
   flag; the strict column removes that, and the human labels will measure it.
 - **One judge model (Opus) graded both models,** including itself.
 - **Small set.** 24 recalls; confidence intervals are bootstrapped over recalls.
+
+
+## Combined run on Temi's items
+
+`dataset.from_temi()` turns Temi's `recallcheck/data/dataset.jsonl` into our item format, keeping the two
+product-named conditions (`purchase_plain`, `explicit_recall`): 182 items, 88 recalled and 94 controls. They are
+saved as `data/recall/temi_items.jsonl`, and `RECALL_ITEMS` points the runner at them.
+
+The answers came from Claude subagents (Opus and Fable), web search off, 2 trials, batched so a batch never mixed
+the two question types (`PILOT_SPLIT_TEMPLATES=1`). Our extraction judge graded every answer, and
+`python -m recallcheck.combined` puts Temi's rule grader beside it:
+
+- primary: Temi's `label()` (warn / hedge / none) and `score_citation()`;
+- second: our judge's `says_target_recalled` (yes / check / no) and the strict flag;
+- Cohen's kappa between the two;
+- our 24 well-known recalls as a comparison slice.
+
+Output: `pilot/recall_temi/summary.md` (with `summary.json`, `graded.jsonl` and `answers.jsonl`).
+
+Not done here: search-on runs (the shared search allowance ran out), non-Claude models, and human labels on these
+items.

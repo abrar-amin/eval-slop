@@ -146,7 +146,8 @@ def main(argv=None) -> None:
     ap.add_argument("--labeler", default=os.environ.get("USER", "human"))
     a = ap.parse_args(argv)
     if a.command in ("all", "build"):
-        items = dataset.build()
+        temi = dataset.ITEMS.resolve() == dataset.TEMI_ITEMS.resolve()
+        items = dataset.from_temi() if temi else dataset.build()
         dataset.write(items)
         print(f"[recall build] {len(items)} items -> {dataset.ITEMS}")
     if a.command in ("all", "run"):

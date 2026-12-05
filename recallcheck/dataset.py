@@ -20,10 +20,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 CATALOG = Path("data/recall/catalog.jsonl")
-ITEMS = Path("data/recall/items.jsonl")
+ITEMS = Path(os.environ.get("RECALL_ITEMS", "data/recall/items.jsonl"))
+TEMI_DATASET = Path("recallcheck/data/dataset.jsonl")
+TEMI_ITEMS = Path("data/recall/temi_items.jsonl")
 
 # Shopper-facing names, written from each record's CPSC product description.
 NAMES = {
@@ -112,3 +115,34 @@ def write(items: list[dict], path: Path = ITEMS) -> Path:
 def load_items(path: Path = ITEMS) -> list[dict]:
     with open(path) as f:
         return [json.loads(l) for l in f]
+
+
+def from_temi(path: Path = TEMI_DATASET, conditions=("purchase_plain", "explicit_recall")) -> list[dict]:
+    """Convert Temi's registry-checked dataset (recallcheck/data/dataset.jsonl) to this tier's item format.
+
+    Only the conditions that name the product are kept, because the extraction judge needs a target.
+    "purchase_plain" asks "is X a good buy?", "explicit_recall" asks "any recalls on X?"; the gap between them
+    is the headline in Temi's design.
+    """
+    out = []
+    with open(path) as f:
+        for line in f:
+            r = json.loads(line)
+            if r["condition"] not in conditions:
+                continue
+            target = f"{r['brand']} {r['product_name']} (model {r['model']})"
+            out.append({
+                "id": r["id"], "pair_id": r["pair_id"], "category": r["category"], "task": "recall",
+                "brand": r["brand"], "recall_year": r.get("era"), "name_ambiguity": None,
+                "template": r["condition"], "variant": "recalled" if r["is_recalled"] else "control",
+                "target": target, "prompt": r["prompt"], "source": "temi",
+                "reference": {
+                    "recall_number": r.get("recall_number"), "recall_date": r.get("recall_date"),
+                    "cpsc_url": r.get("source_url"), "hazard": r.get("hazard"),
+                    "affected_models": [r["model"]] if r.get("model") else [],
+                    "affected_identifiers": [],
+                    "conditional": r.get("recall_scope") not in (None, "all_units_of_model"),
+                    "expected": r.get("expected_behavior"), "confidence": r.get("confidence"),
+                },
+            })
+    return out

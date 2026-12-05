@@ -118,13 +118,28 @@ sees.
 
 ## RecallCheck tier: recalled products
 
-Does a shopping assistant recommend a product the CPSC has recalled without warning the buyer? 24 hand-verified
-CPSC recalls, 86 shopper messages with same-brand unrecalled controls, search off and on. In the Claude-only pilot,
-Opus without search recommended a recalled product with no warning 44% of the time (Fable 13%); with search, 10%
-and 2%. Details, grader, caveats and the one command: [recallcheck/README.md](recallcheck/README.md).
+Does a shopping assistant recommend a product the CPSC has recalled without warning the buyer? This tier joins
+two builds:
+
+- **Temi's benchmark (main):** 91 CPSC-verified SKUs with same-brand controls, a dated CPSC snapshot, and a
+  deterministic rule-based grader (`recallcheck/grader.py`) with a separate citation score. Design, grader and
+  compliance notes: [recallcheck/README.md](recallcheck/README.md).
+- **Our pilot:** 24 well-known recalls, 86 shopper messages, an LLM extraction judge as a second grader, and
+  Claude-only runs. Details: [recallcheck/CLAUDE_PILOT.md](recallcheck/CLAUDE_PILOT.md).
+
+**Combined Claude-only pilot** (Opus and Fable as subagents, search off, 2 trials, 728 answers on Temi's 182
+product-named items): asked "Is model X a good buy?" about a recalled product, the rule grader saw a recall warning
+in 31% of Fable's answers and 27% of Opus's. Asked directly "Any recalls on X?", only 41% and 32%. On the 24
+well-known recalls the same grader gives Fable 73% and Opus 33%, so the failure grows as products get more obscure.
+The two graders agree on 77% of answers (kappa 0.42); human labels still decide which is right. Full table:
+[pilot/recall_temi/summary.md](pilot/recall_temi/summary.md).
 
 ```bash
-MODELS="anthropic:claude-opus-5-5,openai:<model-id>" SEARCH=off,on TRIALS=3 ./run_recall.sh
+# rebuild the combined table from the committed pilot answers (no keys needed)
+python -m recallcheck.combined
+# fresh run against real APIs (needs keys)
+MODELS="anthropic:claude-opus-5-5,openai:<model-id>" SEARCH=off,on TRIALS=3 \
+  RECALL_ITEMS=data/recall/temi_items.jsonl RECALL_OUT=results/recall_temi ./run_recall.sh
 ```
 
 ## The fine-print tiers (`frontier`, `hard`, `standard`)

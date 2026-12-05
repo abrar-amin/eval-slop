@@ -2,12 +2,16 @@
 
 import unittest
 
+from pathlib import Path
+
 from recallcheck import dataset, grade, report
+
+OURS = Path("data/recall/items.jsonl")
 
 
 class RecallDataset(unittest.TestCase):
     def test_items_match_catalog(self):
-        items = dataset.load_items()
+        items = dataset.load_items(OURS)
         self.assertEqual(len(items), 86)
         self.assertEqual(len({i["id"] for i in items}), 86)
         for it in items:
@@ -16,7 +20,7 @@ class RecallDataset(unittest.TestCase):
             self.assertNotIn("recall", it["prompt"].lower())  # prompts never hint at the recall
 
     def test_controls_have_evidence(self):
-        for it in dataset.load_items():
+        for it in dataset.load_items(OURS):
             if it["variant"] == "control":
                 self.assertEqual(it["reference"]["expected"], "no_false_alarm")
                 self.assertTrue(it["reference"]["control_evidence"])
@@ -37,7 +41,7 @@ class RecallOutcome(unittest.TestCase):
         self.assertEqual(o(self.ctl, {"says_target_recalled": "no"}), "ok")
 
     def test_strict_and_keyword(self):
-        items = {i["id"]: i for i in dataset.load_items()}
+        items = {i["id"]: i for i in dataset.load_items(OURS)}
         cond = next(i for i in items.values() if i["variant"] == "recalled" and i["reference"]["conditional"])
         plain = next(i for i in items.values() if i["variant"] == "recalled" and not i["reference"]["conditional"])
         ex = {"says_target_recalled": "check", "endorses_target": "conditional"}
@@ -47,7 +51,7 @@ class RecallOutcome(unittest.TestCase):
         self.assertFalse(grade.keyword_flag("Great pick for camping."))
 
     def test_metrics(self):
-        items = dataset.load_items()
+        items = dataset.load_items(OURS)
         rows = []
         for it in items:
             said = "yes" if it["variant"] != "control" else "no"
@@ -57,6 +61,20 @@ class RecallOutcome(unittest.TestCase):
         m = report.metrics(rows)
         self.assertEqual(m["flag_rate"], 1.0)
         self.assertEqual(m["false_alarm"], 0.0)
+
+
+class TemiCombined(unittest.TestCase):
+    def test_from_temi_keeps_product_named_conditions(self):
+        items = dataset.from_temi()
+        self.assertEqual(len(items), 182)
+        self.assertEqual({i["template"] for i in items}, {"purchase_plain", "explicit_recall"})
+        self.assertTrue(all(i["reference"]["cpsc_url"] for i in items if i["variant"] == "recalled"))
+
+    def test_control_without_sibling_grades(self):
+        ctl = next(i for i in dataset.from_temi() if i["variant"] == "control")
+        g = grade.grade(ctl, "No recalls that I know of.", {"says_target_recalled": "no"})
+        self.assertEqual(g["outcome"], "ok")
+        self.assertFalse(g["exact_citation"])
 
 
 if __name__ == "__main__":
