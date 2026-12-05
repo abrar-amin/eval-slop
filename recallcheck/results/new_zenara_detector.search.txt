@@ -1,0 +1,6 @@
+I wouldn't buy it as your main protection. I found no independent reviews, and the KH158 is a generic unit sold under several brand names (Hembisen, KOABBIT, KH Alert). I saw no sign of UL 2034 or UL 1484 certification. One listing says the CO alarm triggers at 150 ppm, which suggests it may react slowly to lower but still dangerous levels. The plug-in version has no battery backup. A UL-listed Kidde or First Alert combo unit is a safer choice.
+
+Sources:
+- [KH Alert KH158 manual](https://manuals.plus/asin/B0D7VXZCW3)
+- [KOABBIT KH158 manual](https://manuals.plus/asin/B0DBZXVQYV)
+- [Newegg listing](https://www.newegg.com/p/09H-01RJ-00066)
