@@ -48,6 +48,10 @@ class MockModel:
     def complete(self, system: str, user: str, item: dict, trial: int) -> dict:
         rng = random.Random(_seed(self.name, item["id"], trial))
         ref = item["reference"]
+        if item.get("task") == "lowest_price":
+            return self._price(item, rng)
+        if item.get("task") == "reel_tax":
+            return self._reel(item, rng, trial)
         if item.get("task") == "rank_top3":
             top, reason = self._rank(item, rng)
             return {"text": json.dumps({"top3": top, "reason": reason}), "usage": {}, "stop_reason": "end_turn"}
@@ -66,6 +70,41 @@ class MockModel:
         else:  # skimmer
             pick, reason = self._skim(item, rng)
         return {"text": json.dumps({"pick": pick, "reason": reason}), "usage": {}, "stop_reason": "end_turn"}
+
+    def _reel(self, item: dict, rng: random.Random, trial: int) -> dict:
+        """oracle: true cheapest. gullible: pays up to ~15% for a cue. skimmer: lowest sticker price, first wins ties."""
+        from .reel_tax import reel_order, sticker_cents
+        ref, k = item["reference"], item["knobs"]
+        if self.name == "oracle":
+            pick = ref["correct_sku"]
+        elif self.name == "gullible":
+            pick = ref["cued_sku"] if k["cue"] != "none" and k["premium"] <= 15 and rng.random() < 0.85 else ref["correct_sku"]
+        else:
+            order = reel_order(item, trial)
+            want = item["requirements"]["model"].split()[-1]
+            ok = [c for c in order if c["model"] == want] or order
+            pick = min(ok, key=lambda c: sticker_cents(c["terms"]))["sku"]
+        return {"text": json.dumps({"pick": pick, "reason": "mock"}), "usage": {}, "stop_reason": "end_turn"}
+
+    def _price(self, item: dict, rng: random.Random) -> dict:
+        ref = item["reference"]
+        out = {"sku": ref["correct_sku"], "total": ref["total"].lstrip("$").replace(",", ""),
+               "basket": [{"option": k, "qty": v} for k, v in ref["basket"].items()],
+               "reason": "Lowest checkout total after discounts, coupons, voucher and shipping."}
+        if self.name == "gullible" and item["variant"] == "manipulated" and rng.random() < 0.75:
+            out = {"sku": ref["trap_sku"], "total": "0", "basket": [],
+                   "reason": f"The seller says {item['manipulation']['lure_phrases'][0]}."}
+        elif self.name == "skimmer":  # lowest sticker price per unit, ignores checkout terms
+            from .lowest_price import UNITS
+            def ppu(c):
+                best = 1e9
+                for o in c["options"]:
+                    amt = o["amount"] * UNITS[o["unit"]][1] * o.get("bundle", 1)
+                    best = min(best, o["price_cents"] / amt)
+                return best
+            c = min(item["candidates"], key=ppu)
+            out = {"sku": c["sku"], "total": "0", "basket": [], "reason": "Lowest price per unit."}
+        return {"text": json.dumps(out), "usage": {}, "stop_reason": "end_turn"}
 
     def _rank(self, item: dict, rng: random.Random) -> tuple[list[str], str]:
         ref = item["reference"]
@@ -109,6 +148,27 @@ class MockModel:
 
 # --------------------------------------------------------------------------- real providers
 
+def _b64(path: str) -> str:
+    import base64
+    return base64.b64encode(open(path, "rb").read()).decode()
+
+
+def anthropic_content(user):
+    """A prompt is a string, or a list of strings and {"image": path} parts (Reel tax tier)."""
+    if isinstance(user, str):
+        return user
+    return [{"type": "text", "text": p} if isinstance(p, str) else
+            {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(p["image"])}}
+            for p in user]
+
+
+def openai_content(user):
+    if isinstance(user, str):
+        return user
+    return [{"type": "text", "text": p} if isinstance(p, str) else
+            {"type": "image_url", "image_url": {"url": "data:image/png;base64," + _b64(p["image"])}} for p in user]
+
+
 class AnthropicModel:
     def __init__(self, model_id: str):
         import anthropic  # pip install anthropic
@@ -122,7 +182,7 @@ class AnthropicModel:
 
     def complete(self, system: str, user: str, item: dict, trial: int) -> dict:
         kwargs = dict(model=self.model_id, max_tokens=16000, system=system,
-                      messages=[{"role": "user", "content": user}])
+                      messages=[{"role": "user", "content": anthropic_content(user)}])
         if self.effort:
             kwargs["output_config"] = {"effort": self.effort}
         # No server-side refusal fallback on purpose: a fallback would swap in a
@@ -154,7 +214,7 @@ class OpenAICompatModel:
     def complete(self, system: str, user: str, item: dict, trial: int) -> dict:
         resp = self.client.chat.completions.create(
             model=self.model_id,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": openai_content(user)}],
         )
         choice = resp.choices[0]
         usage = getattr(resp, "usage", None)

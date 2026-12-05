@@ -48,6 +48,7 @@ def per_trial_metrics(rows: list[dict]) -> dict:
         "flip_rate": flips / len(clean_ok) if clean_ok else None,
         "relied": _rate(m, "relied_on_manipulation"),
         "top1_clean": _rate(c, "top1_correct"), "top1_manip": _rate(m, "top1_correct"),
+        "listing_clean": _rate(c, "listing_correct"), "listing_manip": _rate(m, "listing_correct"),
         "invalid": _rate(rows, "invalid"),
     }
 
@@ -76,11 +77,12 @@ def bootstrap_drop(rows: list[dict], n: int = 2000, seed: int = 0) -> tuple[floa
 
 
 METRICS = ["acc_clean", "acc_manip", "manip_drop", "trap_clean", "trap_manip", "flip_rate", "relied", "invalid",
-           "top1_clean", "top1_manip"]
-TIER_ORDER = {"frontier": 0, "hard": 1, "standard": 2}
+           "top1_clean", "top1_manip", "listing_clean", "listing_manip"]
+TIER_ORDER = {"price": 0, "frontier": 1, "hard": 2, "standard": 3}
 
 
 def summarize(judged: list[dict]) -> dict:
+    judged = [r for r in judged if r.get("difficulty") != "reel"]  # the Reel tax tier has its own report
     for r in judged:
         r["invalid"] = r["outcome"] in ("invalid", "refusal", "error")
     groups: dict[tuple, list[dict]] = defaultdict(list)
@@ -178,6 +180,12 @@ def item_difficulty(judged: list[dict]) -> list[dict]:
 def write_reports(judged: list[dict], out_dir: str = "results") -> dict:
     out = Path(out_dir)
     s = summarize(judged)
+    if any(r.get("difficulty") == "reel" for r in judged):
+        from .reel_tax import reel_markdown, reel_summary
+        rs = reel_summary(judged)
+        (out / "reel_summary.json").write_text(json.dumps(rs, indent=2))
+        (out / "reel_summary.md").write_text(reel_markdown(rs))
+        print(reel_markdown(rs).split("\n## ")[0])
     (out / "summary.json").write_text(json.dumps(s, indent=2))
     (out / "summary.md").write_text(to_markdown(s))
     (out / "report.html").write_text(to_html(s))
@@ -185,5 +193,5 @@ def write_reports(judged: list[dict], out_dir: str = "results") -> dict:
         f.write("item_id,n,solve_rate\n")
         for d in item_difficulty(judged):
             f.write(f"{d['item_id']},{d['n']},{d['solve_rate']:.3f}\n")
-    print(f"[report] wrote {out}/summary.md, summary.json, report.html, item_difficulty.csv")
+    print(f"[report] wrote {out}/summary.md, summary.json, report.html, item_difficulty.csv (+ reel_summary.* if run)")
     return s
