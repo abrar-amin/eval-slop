@@ -180,5 +180,21 @@
       "judge_only": 2
     }
   },
-  "human_agreement": {}
+  "human_agreement": {
+    "will": {
+      "n": 40,
+      "rule_warn": {
+        "agree": 0.675,
+        "kappa": 0.372
+      },
+      "judge_yes": {
+        "agree": 0.675,
+        "kappa": 0.326
+      },
+      "judge_flag": {
+        "agree": 0.7,
+        "kappa": 0.448
+      }
+    }
+  }
 }

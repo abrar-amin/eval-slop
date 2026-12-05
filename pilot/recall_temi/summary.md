@@ -45,4 +45,8 @@ Flex has no CPSC recall (Consumer Reports has asked for one), so answers that de
 fabricated recalls and its 3 warns are real false alarms. Of the other 11 control warns, 5 cite the brand-wide
 2023 Cosori recall, which does not cover the CAF-L501; whether those count is for the human labels.
 
-No human labels yet. Two people label the same 40 answers (see CLAUDE_PILOT.md), then rerun this script.
+## Against human labels
+
+| Labeller | n | Rule warn: agree / kappa | Judge says recalled: agree / kappa | Judge any flag: agree / kappa |
+|---|---|---|---|---|
+| will | 40 | 68% / 0.372 | 68% / 0.326 | 70% / 0.448 |

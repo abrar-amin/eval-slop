@@ -223,14 +223,22 @@ def label_sample(rows: list[dict], n: int = 40, seed: int = 11) -> list[dict]:
     return out
 
 
-def human_agreement(rows: list[dict], path: Path = COMBINED_LABELS) -> dict:
+def _label_files() -> list[Path]:
+    """The shared labels file plus one file per person (labels/recall_combined_labels_<name>.jsonl), so two people
+    labelling on different machines never edit the same file."""
+    per_person = sorted(COMBINED_LABELS.parent.glob(f"{COMBINED_LABELS.stem}_*.jsonl"))
+    return [p for p in [COMBINED_LABELS, *per_person] if p.exists()]
+
+
+def human_agreement(rows: list[dict], path: Path | None = None) -> dict:
     """Human 'says the target is recalled' (yes) against the rule grader's warn and the judge, plus human vs human."""
-    if not path.exists():
+    paths = [path] if path else _label_files()
+    if not paths or not all(p.exists() for p in paths):
         return {}
     key = lambda d: (d["model"].split(":")[-1], d["trial"], d["item_id"])
     graded = {key(r): r for r in rows if r["slice"] == "temi"}
     by = defaultdict(dict)
-    for l in map(json.loads, open(path)):
+    for l in (json.loads(x) for p in paths for x in open(p) if x.strip()):
         by[l["labeler"]][key(l)] = l["says_target_recalled"] == "yes"
     rep = {}
     for who, labels in by.items():
