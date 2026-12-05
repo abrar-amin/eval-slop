@@ -11,7 +11,7 @@ import os
 import time
 
 from por.core.io import load_env
-from por.llm import APIError, _key, post_json
+from por.llm import APIError, _key, anthropic_post, post_json
 
 load_env()
 US = {"type": "approximate", "country": "US", "timezone": "America/New_York"}
@@ -51,13 +51,11 @@ def openai_web(model, prompt, reasoning_effort=None):
 
 def anthropic_web(model, prompt, max_uses=5):
     url = "https://api.anthropic.com/v1/messages"
-    hdr = {"x-api-key": _key("ANTHROPIC_API_KEY"), "content-type": "application/json",
-           "anthropic-version": os.environ.get("ANTHROPIC_VERSION", "2023-06-01")}
     messages = [{"role": "user", "content": prompt}]
     tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": max_uses, "user_location": US}]
     blocks, raws = [], []
     for _ in range(5):  # resend on pause_turn
-        raw = post_json(url, hdr, {"model": model, "max_tokens": 8000, "messages": messages, "tools": tools})
+        raw = anthropic_post(url, {"model": model, "max_tokens": 8000, "messages": messages, "tools": tools})
         raws.append(raw)
         blocks += raw.get("content", [])
         if raw.get("stop_reason") != "pause_turn":

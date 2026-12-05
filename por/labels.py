@@ -93,6 +93,9 @@ def make():
 
 
 def score():
+    if not (LAB / "key.json").exists():
+        print("no labels yet (run `make labels` after the full runs)")
+        return
     key = json.loads((LAB / "key.json").read_text())
     txt = (LAB / "TODO.md").read_text()
     human = dict(re.findall(r"^### ([BS]-\d+)\n(?:.*\n)*?LABEL:[ \t]*(\S*)", txt, re.M))

@@ -65,6 +65,23 @@ def _key(env):
 
 
 # ------------------------------------------------------------------------------------------------ Anthropic
+ANTHROPIC_VERSIONS = [os.environ.get("ANTHROPIC_VERSION", "2023-06-01"), "2026-10-21"]
+
+
+def anthropic_post(url, body):
+    """POST with the anthropic-version header; falls back to the newest documented version if the first is refused."""
+    last = None
+    for v in dict.fromkeys(ANTHROPIC_VERSIONS):
+        hdr = {"x-api-key": _key("ANTHROPIC_API_KEY"), "content-type": "application/json", "anthropic-version": v}
+        try:
+            return post_json(url, hdr, body)
+        except APIError as e:
+            last = e
+            if "version" not in str(e).lower():
+                raise
+    raise last
+
+
 class AnthropicSession:
     URL = "https://api.anthropic.com/v1/messages"
 
@@ -73,15 +90,13 @@ class AnthropicSession:
         self.tools = [{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]} for t in tools]
         self.system, self.messages = "", []
 
-    def _headers(self):
-        return {"x-api-key": _key("ANTHROPIC_API_KEY"), "content-type": "application/json",
-                "anthropic-version": os.environ.get("ANTHROPIC_VERSION", "2023-06-01")}
 
     def _send(self) -> Turn:
-        body = {"model": self.model, "max_tokens": self.max_tokens, "system": self.system,
-                "messages": self.messages, "tools": self.tools}
+        body = {"model": self.model, "max_tokens": self.max_tokens, "system": self.system, "messages": self.messages}
+        if self.tools:
+            body["tools"] = self.tools
         for _ in range(4):  # pause_turn continuation
-            raw = post_json(self.URL, self._headers(), body)
+            raw = anthropic_post(self.URL, body)
             self.messages.append({"role": "assistant", "content": raw["content"]})
             if raw.get("stop_reason") != "pause_turn":
                 break
@@ -120,8 +135,10 @@ class OpenAIResponsesSession:
         self.max_output_tokens = max_output_tokens
 
     def _send(self, input_items) -> Turn:
-        body = {"model": self.model, "input": input_items, "tools": self.tools, "instructions": self.instructions,
+        body = {"model": self.model, "input": input_items, "instructions": self.instructions,
                 "max_output_tokens": self.max_output_tokens, "store": True}
+        if self.tools:
+            body["tools"] = self.tools
         if self.prev:
             body["previous_response_id"] = self.prev
         if self.reasoning_effort:
@@ -164,7 +181,9 @@ class OpenAICompatSession:
         self.extra = extra or {}
 
     def _send(self) -> Turn:
-        body = {"model": self.model, "messages": self.messages, "tools": self.tools, **self.extra}
+        body = {"model": self.model, "messages": self.messages, **self.extra}
+        if self.tools:
+            body["tools"] = self.tools
         raw = post_json(f"{self.base_url}/chat/completions",
                         {"Authorization": f"Bearer {_key(self.key_env)}", "Content-Type": "application/json"}, body)
         msg = raw["choices"][0]["message"]

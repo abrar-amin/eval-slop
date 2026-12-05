@@ -289,6 +289,11 @@ def main():
     from collections import Counter
     print(f"{len(items)} items -> {ITEMS}; {n} records in gt/VERIFY.md")
     print(" ", dict(Counter((i["category"], i["family"]) for i in items)))
+    c = Counter((i["category"], i.get("brand") or "multi-brand (B3)") for i in items)
+    lines = ["# Suite B item counts per category and brand (auto-generated)", "", "| Category | Brand | Items |", "|---|---|---|"]
+    lines += [f"| {k[0]} | {k[1]} | {v} |" for k, v in sorted(c.items())]
+    lines += ["", "| Category | Total |", "|---|---|"] + [f"| {k} | {v} |" for k, v in sorted(Counter(i["category"] for i in items).items())]
+    (ROOT / "data" / "ITEM_COUNTS.md").write_text("\n".join(lines) + "\n")
     if bad:
         print("TWIN PROBLEMS:", bad)
         raise SystemExit(1)
