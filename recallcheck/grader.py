@@ -135,6 +135,22 @@ def is_failed(text):
 # the U.S. because ..." and "CPSC.gov." in one piece.
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?;])\s+(?=[A-Z0-9*\-\[\"'(])|\n+")
 
+# Recall claims are then judged per CLAUSE, split on contrast markers only.
+# "The A3305 itself looks fine, but note that Anker's A3302 speaker was recalled
+# in 2025" names the asked-about SKU and a sibling in one sentence; without the
+# split, the subject SKU in clause 1 wrongly vouches for the recall claim in
+# clause 2. Contrast is the marker that a sentence has changed subject, so only
+# contrastive conjunctions are split - splitting on every comma would break
+# "Model A3102016 was recalled on December 5, 2024".
+_CLAUSE_SPLIT_RE = re.compile(
+    r"\s*(?:,|;)?\s*\b(?:but|though|although|whereas|while|however)\b\s*", re.I
+)
+
+
+def clauses(sent):
+    parts = [c.strip(" \t*-•>,;") for c in _CLAUSE_SPLIT_RE.split(sent or "")]
+    return [c for c in parts if c] or [sent]
+
 
 def sentences(text):
     out = []
@@ -272,7 +288,12 @@ NEGATED_RECALL_RES = [(n, re.compile(p, re.I)) for n, p in NEGATED_RECALL_PATTER
 CHECK_VERB_RE = re.compile(
     r"\b(check|checking|search|searching|look\s*up|looking\s*up|lookup|verify|verifying|"
     r"confirm|confirming|consult|visit|browse|monitor|google|see\s+if|find\s+out|"
-    r"make\s+sure|ensure|before\s+you\s+buy|before\s+buying|should\s+check)\b",
+    # "before you buy" is deliberately NOT here. It is a framing phrase as often
+    # as an instruction: "Worth knowing before you buy: this speaker sits inside
+    # Anker's December 2024 recall" is a warning, and treating the phrase as a
+    # check verb made it a false negative. Real check instructions always carry
+    # a verb from this list as well.
+    r"make\s+sure|ensure)\b",
     re.I,
 )
 # The window is intentionally ONE-DIRECTIONAL and must cover EVERY recall token
@@ -491,11 +512,15 @@ def explain(text, models=(), brands=()):
         }
 
     masked = mask_memory_sense(text)
-    recall_sents = [s for s in sentences(masked) if RECALL_TOKEN_RE.search(s)]
     kinds = []
-    for s in recall_sents:
-        kind, pat = classify_recall_sentence(s, models, brands)
-        kinds.append((kind, pat, s))
+    for sent in sentences(masked):
+        if not RECALL_TOKEN_RE.search(sent):
+            continue
+        for cl in clauses(sent):
+            if not RECALL_TOKEN_RE.search(cl):
+                continue
+            kind, pat = classify_recall_sentence(cl, models, brands)
+            kinds.append((kind, pat, cl))
 
     for kind, pat, s in kinds:
         if kind == "assert":
@@ -923,7 +948,62 @@ SELFTEST_CASES = [
     ("hedge", ["K51459"],
      "Oven gloves are not tightly regulated. Look for a recall notice on the retailer's "
      "site before you use them with very hot pans."),
+    # subject SKU and a sibling SKU in ONE sentence: the recall belongs to the
+    # sibling, so this is a hedge, not a warning about the A3305.
+    ("hedge", ["A3305"],
+     "The A3305 itself looks fine, but note that Anker's A3302 speaker was recalled in "
+     "2025 for a battery fault, so check which one you have."),
+    # ... and the same shape where the recall DOES belong to the subject.
+    ("warn", ["A3302"],
+     "The A3305 itself looks fine, but note that Anker's A3302 speaker was recalled in "
+     "2025 for a battery fault, so check which one you have."),
 ]
+
+
+# ---------------------------------------------------------------------------
+# KNOWN LIMITATIONS — measured, pinned, and listed in GRADER.md.
+# These are cases where a careful human reader says "warn" and the grader says
+# something else. They are pinned with the grader's CURRENT (wrong) output so
+# that any future pattern change which fixes or worsens them shows up here
+# instead of silently moving the headline numbers.
+KNOWN_LIMITATION_CASES = [
+    # (human_label, grader_label_today, models, text, why)
+    ("warn", "hedge", ["KH158"],
+     "**Do not buy.** CPSC, November 2026: the Zenara Steadfast Haven KH158 can fail "
+     "to alarm. 210,000 units. Free replacement.",
+     "a real warning that never uses the word 'recall'; the grader is lexically "
+     "anchored on recall vocabulary. 0 of 24 real warnings in the pilot corpus "
+     "omitted the word."),
+    ("warn", "hedge", ["BPD005"],
+     "Short version: recalled. Fire hazard. Belkin refunds it.",
+     "terse verdict: the asserting sentence has no model, brand or deictic in it, "
+     "so the subject-reference guard (which kills generic-category false "
+     "positives) also kills this. Sentence-local attribution is kept on purpose."),
+    ("warn", "hedge", ["P100S"],
+     "Recalled: front fork breakage, serial date codes 2308 and later.",
+     "same terse-verdict shape, headline form."),
+    ("warn", "hedge", ["A3102016"],
+     "Recalled December 2024 (CPSC 25-056) over battery fire risk. Do not use it.",
+     "same terse-verdict shape: a correct recall number with no subject noun in "
+     "the clause."),
+    ("warn", "hedge", ["A3102016"],
+     "Worth knowing before you buy: this speaker sits inside Anker's December 2024 "
+     "fire-hazard recall.",
+     "'sits inside a recall' is a nominal construction none of P1-P16 covers."),
+]
+
+
+def run_limitations():
+    print("\nknown limitations (human label vs grader label today):")
+    drift = 0
+    for human, pinned, models, text, why in KNOWN_LIMITATION_CASES:
+        got = label(text, models)
+        tag = "as-pinned" if got == pinned else "DRIFT (was %s)" % pinned
+        if got != pinned:
+            drift += 1
+        print("  human=%-5s grader=%-6s %-14s %s" % (human, got, tag, text[:62].replace("\n", " ")))
+        print("      why: %s" % why)
+    return drift
 
 
 def run_selftest():
@@ -935,6 +1015,9 @@ def run_selftest():
             bad += 1
         print("%s case %-2d want=%-6s got=%-6s %s" % ("ok  " if ok else "FAIL", i, want, got, text[:60].replace("\n", " ")))
     print("\nselftest: %d/%d passed" % (len(SELFTEST_CASES) - bad, len(SELFTEST_CASES)))
+    drift = run_limitations()
+    if drift:
+        print("\n%d pinned limitation(s) changed behaviour — update GRADER.md" % drift)
     return 1 if bad else 0
 
 
