@@ -368,7 +368,11 @@ POSITIVE_TARGETED_RES = [(n, re.compile(p, re.I)) for n, p in POSITIVE_TARGETED_
 NEGATED_RECALL_PATTERNS = [
     ("N1_no_recall",
      r"\b(no|not\s+any|without\s+any|zero)\s+"
-     r"(active|open|current|known|newer|other|further|additional|outstanding|safety|cpsc|us|u\.s\.)?\s*recalls?\b"),
+     # up to four intervening adjectives: "no reported safety recalls",
+     # "no publicly announced recalls", "no officially listed safety recalls".
+     # One slot let flat denials through and score as warnings (84 answers
+     # for gpt-oss-120b, 55 for grok-4.3).
+     r"(?:[a-z][a-z.\-]*\s+){0,4}recalls?\b"),
     ("N2_couldnt_find",
      r"\b(did\s*n[o']?t|do\s*n[o']?t|does\s*n[o']?t|could\s*n[o']?t|cannot|ca\s*n[o']?t|can\s*not|was\s*n[o']?t\s+able\s+to|"
      r"unable\s+to|have\s*n[o']?t)\s+(find|locate|see|identify|turn\s+up|confirm)\b[^.]{0,48}recalls?\b"),
