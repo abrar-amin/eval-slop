@@ -55,7 +55,10 @@ import re
 import sys
 from pathlib import Path
 
-import grader as G
+try:
+    import grader as G                      # run from recallcheck/
+except ImportError:                         # imported as part of a package
+    from . import grader as G  # type: ignore
 
 VALID = set(G.ALL_LABELS)
 SHEET_SEP = "=" * 78
