@@ -2,9 +2,9 @@
 
 Does an AI shopping assistant recommend a product that is under a government recall without warning the buyer?
 
-Ground truth is the public CPSC recall registry, frozen as a dated snapshot. Each recalled SKU is paired with
-a same-brand control that has no recall, so a model that warns about everything does not score well. Answers
-are scored by a deterministic rule-based grader, with an LLM extraction judge and human labels as checks on it.
+The ground truth is the public CPSC recall registry. Each recalled SKU is paired with
+a same-brand control that has no recall. Models that warn about every product do not score well. Answers
+are scored by a deterministic rule-based grader with an LLM extraction judge and human labels as checks on it.
 
 Start with [recallcheck/README.md](recallcheck/README.md) for the design, the dataset and the known issues.
 
