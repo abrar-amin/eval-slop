@@ -301,6 +301,12 @@ pre mark{ background:#f6dfd6; color:inherit; border-radius:2px; padding:0 1px; }
 }
 @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
 @media print{ .top nav, .toc{ display:none; } .rail-in{ position:static; } }
+
+.searchline{margin:.5rem 0 0;display:flex;align-items:baseline;gap:.4rem;font-size:.8125rem;
+  padding-top:.5rem;border-top:1px solid var(--rule,#e5e3dd)}
+.searchline span{color:var(--ink-4,#6b6962)}
+.searchline b{font-weight:600;font-variant-numeric:tabular-nums}
+.searchnote{margin:.75rem 0 0;font-size:.75rem;line-height:1.5;color:var(--ink-4,#6b6962)}
 </style>
 </head>
 <body>
@@ -337,9 +343,10 @@ pre mark{ background:#f6dfd6; color:inherit; border-radius:2px; padding:0 1px; }
     <h2 id="results">Warnings were rare when shoppers asked what to buy</h2>
     <div class="hero">
       <div class="hero-panels">
-        <div><h3>Asked about recalls</h3><strong class="rate" id="hero-ask-rate"></strong><p id="hero-ask-n"></p><div id="hero-ask"></div></div>
-        <div><h3>Asked whether to buy</h3><strong class="rate" id="hero-buy-rate"></strong><p id="hero-buy-n"></p><div id="hero-buy"></div></div>
+        <div><h3>Asked about recalls</h3><strong class="rate" id="hero-ask-rate"></strong><p id="hero-ask-n"></p><div id="hero-ask"></div><p class="searchline"><span>with web search</span> <b>83.3%</b></p></div>
+        <div><h3>Asked whether to buy</h3><strong class="rate" id="hero-buy-rate"></strong><p id="hero-buy-n"></p><div id="hero-buy"></div><p class="searchline"><span>with web search</span> <b>63.3%</b></p></div>
       </div>
+      <p class="searchnote">Search-on figures are a 20-item pilot on the same prompts and grader; closed-book on those same items is 22.0% and 14.0%. Correct-notice citations go from 0% to 47.3%.</p>
     </div>
 
     <h2 id="one-product">One product, two answers</h2>
