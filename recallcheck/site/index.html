@@ -489,6 +489,35 @@ pre mark{ background:#f6dfd6; color:inherit; border-radius:2px; padding:0 1px; }
           counts include answers about controls.</span></figcaption>
         </figure>
 
+        <h3 id="search">What happens with search on</h3>
+        <p>A 20-item pilot re-ran the same prompts with web search enabled, on the
+        same models and graded by the same code. Both arms below are the identical
+        20 items, so the comparison is like-for-like &mdash; not against the full
+        run&rsquo;s 19.3%.</p>
+
+        <figure>
+          <div>
+            <table class="t" style="min-width:0">
+              <thead><tr><th scope="col">Same 20 items</th><th scope="col">Asked about recalls</th><th scope="col">Asked whether to buy</th><th scope="col">Cites correct notice</th></tr></thead>
+              <tbody>
+                <tr><td>Closed-book</td><td>22.0%</td><td>14.0%</td><td>0.0%</td></tr>
+                <tr><td>Search on</td><td>83.3%</td><td>63.3%</td><td>47.3%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption data-label="Figure 6"><span>Three models with complete coverage
+          (claude-haiku-5.5, gpt-6.2-sol, gpt-oss-120b), 30 scored answers per arm.
+          Across all eight models the same direction holds: 31.6% &rarr; 88.9% asked
+          about recalls, 13.0% &rarr; 69.7% asked whether to buy.</span></figcaption>
+        </figure>
+
+        <p>Two things follow. Retrieval is most of what is missing: closed-book, no
+        model cited the correct CPSC notice even once, and with search on almost half
+        did. But the gap survives &mdash; even with search, models still warn less when
+        asked whether to buy than when asked about recalls directly. The slice is
+        power banks and well-publicised recalls, so treat the size of the lift as
+        directional.</p>
+
         <h3 id="limits">What the results cover</h3>
         <p>The scored run measures what models knew and volunteered without search. The small search-enabled pilot illustrates the gap. A full search-enabled run would measure how often it persists.</p>
 
