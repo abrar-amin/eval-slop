@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+results/
+labels/to_label.jsonl
+.gstack/
+.DS_Store
