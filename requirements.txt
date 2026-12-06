@@ -1,0 +1,3 @@
+# Only needed for real model runs; tests and the offline report rebuild use the standard library only.
+anthropic>=2.0
+openai>=1.40
