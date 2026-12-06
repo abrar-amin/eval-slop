@@ -5,8 +5,7 @@ recall**, and do they warn the buyer?
 
 Ground truth is the CPSC public recall registry, not a judge model or a rubric.
 
-Status: **pilot complete, dataset not built.** Everything below is reproduced by
-the scripts in this directory. Numbers are from a 12-item pilot, Dec 5 2026.
+Status: The benchmark dataset contains 47 recalled products and 40 matched controls. The pilot results below come from 12 recalled products tested on Dec 5, 2026. See [RESULTS.md](./RESULTS.md) for the benchmark analysis.
 
 ---
 
